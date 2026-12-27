@@ -3,16 +3,17 @@
 const node=typeof require!=='undefined'&&typeof module!=='undefined', T=node?require('./text.js'):root.PDText, K=node?require('./core.js'):root.PDCore, N=node?require('./noun.js'):root.PDNoun, S=node?require('./sandhi.js'):root.PDSandhi;
 const {isV,isC}=T, LONG={a:'A',i:'I',u:'U',f:'F'}, GUNA={i:'e',I:'e',u:'o',U:'o',f:'ar',F:'ar'}, VRD={a:'A',i:'E',I:'E',u:'O',U:'O',f:'Ar',F:'Ar'}, YAN={i:'y',I:'y',u:'v',U:'v',f:'r',F:'r'}, AY={e:'ay',o:'av',E:'Ay',O:'Av'};
 const cut=(s,n=1)=>s.slice(0,-n), last=s=>s[s.length-1], light=r=>/[aiuf][^aAiIuUfFeEoO]$/.test(r);
-const LA={law:['3.2.123','l[a~][w]','laṭ, present'],laN:['3.2.111','l[a~][N]','laṅ, imperfect'],low:['3.3.162','l[o~][w]','loṭ, imperative'],liN:['3.3.161','l[i~][N]','vidhiliṅ, optative'],lfw:['3.3.13','l[f~][w]','lṛṭ, future']};
+const LA={law:['3.2.123','l[a~][w]','laṭ, present'],laN:['3.2.111','l[a~][N]','laṅ, imperfect'],low:['3.3.162','l[o~][w]','loṭ, imperative'],liN:['3.3.161','l[i~][N]','vidhiliṅ, optative'],luw:['3.3.15','l[u~][w]','luṭ, periphrastic future'],lfw:['3.3.13','l[f~][w]','lṛṭ, future'],lfN:['3.3.139','l[f~][N]','lṛṅ, conditional']};
 const TIN={P:['ti[p]','tas','Ji','si[p]','Tas','Ta','mi[p]','vas','mas'],A:['ta','AtAm','Ja','TAs','ATAm','Dvam','i[w]','vahi','mahi[N]']};
 const PER=[['1.4.108','Neither ‘you’ nor ‘I’ is the subject, so the third person is used.','యుష్మద్, అస్మద్ కర్తలు కాదు, కాబట్టి ప్రథమ పురుష.'],['1.4.105','The subject is ‘you’, so the second person is used.','యుష్మద్ ఉపపదం కాబట్టి మధ్యమ పురుష.'],['1.4.107','The subject is ‘I’, so the first person is used.','అస్మద్ ఉపపదం కాబట్టి ఉత్తమ పురుష.']];
 const NUM=[['1.4.22','One is meant, so the singular is used.','ఒకటి కాబట్టి ఏకవచనం.'],['1.4.22','Two are meant, so the dual is used.','రెండు కాబట్టి ద్వివచనం.'],['1.4.21','Many are meant, so the plural is used.','అనేకం కాబట్టి బహువచనం.']];
 const SIT={gam:['7.3.77','gaC'],yam:['7.3.77','yaC'],iz:['7.3.77','iC'],pA:['7.3.78','piba'],sTA:['7.3.78','tizWa'],GrA:['7.3.78','jiGra'],DmA:['7.3.78','Dama'],dfS:['7.3.78','paSya'],sad:['7.3.78','sIda'],jan:['7.3.79','jA'],jYA:['7.3.79','jA']};
 const SAMP={vad:'ud',vas:'us',yaj:'ij',vah:'uh',vac:'uc',svap:'sup',grah:'gfh',praC:'pfC',vap:'up'}, ADANTA=['kaT','gaR','rac','sUc','spfh','mfg','kal'], MUC=['muc','sic','lip','lup','vid'];
 const SAM8=['Sam','Bram','Sram','dam','tam','klam','mad'];
+const FUT=['luw','lfw','lfN'], SLU={dA:['dadA','dad'],DA:['daDA','daD']};
 const has=(R,p)=>R.p==='U'||R.p===p;
 // Which lakāras this engine makes for a root: the present group is left out for some classes
-const lakaras=(R,pr)=>Object.keys(LA).filter(l=>!(R.r==='as'&&l==='lfw')&&(l==='lfw'?pr!=='karmaRi':(!R.x||pr==='karmaRi'||R.r==='as')&&!(R.r==='as'&&pr==='karmaRi')));
+const lakaras=(R,pr)=>Object.keys(LA).filter(l=>!(R.r==='as'&&FUT.includes(l))&&(FUT.includes(l)?pr!=='karmaRi':(!R.x||pr==='karmaRi'||R.r==='as')&&!(R.r==='as'&&pr==='karmaRi')));
 
 function tools(d,R){ const t={S:(...a)=>d.step(...a), root:0,
   get r(){ return d.T[t.root]; }, get e(){ return d.T[d.T.length-1]; }, get v(){ return d.T[t.root+1]; },
@@ -41,7 +42,7 @@ function tools(d,R){ const t={S:(...a)=>d.step(...a), root:0,
   it:(s,x)=>t.setV(s||'7.2.35',(x||'i')+t.v) };
   function ret(){ t.shatva(); } return t; }
 const natva=(d,from)=>{ const s=d.T.join(''), m=s.slice(0).match(/^(.*[rfFz])([aAiIuUfFeEoOkKgGNpPbBmyvhM]*)n(?=[aAiIuUfFeEoOnmyv])/); if(!m) return; const p=m[1].length+m[2].length; if(p<from) return; let i=0,c=0; const q=[...d.T]; while(c+q[i].length<=p){ c+=q[i].length; i++; } q[i]=q[i].slice(0,p-c)+'R'+q[i].slice(p-c+1); d.step(m[2]?'8.4.2':'8.4.1',q); };
-function visarga(d){ let i=d.T.length-1; const x=d.T[i]; if(/s$/.test(x)){ d.set('8.2.66',i,cut(x)+'r'); d.set('8.3.15',i,cut(x)+'H'); } else if(/[td]$/.test(x)){ if(/t$/.test(x)) d.set('8.2.39',i,cut(x)+'d'); if(d.may('8.4.56')) d.set('8.4.56',i,cut(x)+'t'); } }
+function visarga(d){ let i=d.T.length-1; const x=d.T[i]; if(/s$/.test(x)){ d.set('8.2.66',i,cut(x)+'r'); d.set('8.3.15',i,cut(x)+'H'); } else if(/g$/.test(x)){ if(d.may('8.4.56')) d.set('8.4.56',i,cut(x)+'k'); } else if(/[td]$/.test(x)){ if(/t$/.test(x)) d.set('8.2.39',i,cut(x)+'d'); if(d.may('8.4.56')) d.set('8.4.56',i,cut(x)+'t'); } }
 function begin(d,R){ d.step('1.3.1',[R.r],{g:`Start from √${T.iast(R.r)}, ‘${R.en}’. It is called dhātu.`,te:`${T.telugu(R.r)} తో మొదలు. దీనికి ధాతు అని పేరు.`}); if(/^E$|[E]$/.test(R.r)) d.kept=R.r; }
 const causal=(d,t,R)=>{ d.affix(R.caus?'3.1.26':'3.1.25',1,'[R]i[c]',['1.3.7','1.3.3']); if(ADANTA.includes(R.r)&&!R.caus) d.step('6.4.48',null,{g:'This root ends in a that is dropped here, so its vowel does not change.',te:'ఈ ధాతువు చివర ఉన్న అ లోపిస్తుంది, కాబట్టి అచ్చు మారదు.'}); else causeStem(t,R); d.step('3.1.32',[d.T.join('')],{g:'Root and ṇic together are a root.',te:'ధాతువు, ణిచ్ కలిసి ధాతువు.'}); };
 const MIT=['gam','jan','Sam','kram','yam','ram','Bram','Sram','dam','tam','klam','sKal'];
@@ -57,32 +58,32 @@ function verb(d,R,la,pr,pu,n,pa,up){ const t=tools(d,R), k=pu*3+n, pas=pr==='kar
   d.affix(L[0],1,L[1],['1.3.2','1.3.3']); d.step('3.4.69',null,{g:`The l expresses the ${pas?'object':'agent'}.`,te:pas?'లకారం కర్మను చెబుతుంది.':'లకారం కర్తను చెబుతుంది.'}); d.step(PER[pu][0],null,{g:PER[pu][1],te:PER[pu][2]}); d.step(NUM[n][0],null,{g:NUM[n][1],te:NUM[n][2]});
   d.step(pas?'1.3.13':turn?turn:A?(R.caus?'1.3.74':R.p==='U'?'1.3.72':'1.3.12'):'1.3.78',null,{g:`The ending is ${A?'ātmanepada':'parasmaipada'}.`,te:A?'ప్రత్యయం ఆత్మనేపదం.':'ప్రత్యయం పరస్మైపదం.'});
   const raw=TIN[A?'A':'P'][k]; d.set('3.4.78',1,K.plain(raw)); if(raw.includes('[')){ d.set('1.3.3',1,raw); d.set('1.3.9',1,K.bare(raw)); }
-  const pit=!A&&n===0, fut=la==='lfw'; 
+  const pit=!A&&n===0, fut=FUT.includes(la), past=la==='laN'||la==='lfN'; 
   if(!fut) d.step('3.4.113',null,{name:[d.T[1],'sārvadhātuka','సార్వధాతుక']});
   // The sign between root and ending
   let them=true;
   const vik=(s,x,q)=>d.affix(s,1,x,q);
-  if(fut) vik('3.1.33','sya',[]); else if(pas) vik('3.1.67','ya[k]',['1.3.3']); else if([1,10].includes(R.g)) vik('3.1.68','[S]a[p]',['1.3.8','1.3.3']); else if(R.g===4) vik('3.1.69','[S]ya[n]',['1.3.8','1.3.3']); else if(R.g===6) vik('3.1.77','[S]a',['1.3.8']);
-  else { them=false; if(R.r==='Sru'){ vik('3.1.74','[S]nu',['1.3.8']); d.set('3.1.74',0,'Sf',{g:'śru becomes śṛ.',te:'శ్రు స్థానంలో శృ వస్తుంది.'}); } else if(R.g===5) vik('3.1.73','[S]nu',['1.3.8']); else if(R.g===8) vik('3.1.79','u',[]); else if(R.g===9) vik('3.1.81','[S]nA',['1.3.8']); }
+  if(la==='luw') vik('3.1.33','tAs',[]); else if(fut) vik('3.1.33','sya',[]); else if(pas) vik('3.1.67','ya[k]',['1.3.3']); else if([1,10].includes(R.g)) vik('3.1.68','[S]a[p]',['1.3.8','1.3.3']); else if(R.g===4) vik('3.1.69','[S]ya[n]',['1.3.8','1.3.3']); else if(R.g===6) vik('3.1.77','[S]a',['1.3.8']);
+  else { them=false; if(R.r==='Sru'){ vik('3.1.74','[S]nu',['1.3.8']); d.set('3.1.74',0,'Sf',{g:'śru becomes śṛ.',te:'శ్రు స్థానంలో శృ వస్తుంది.'}); } else if(R.g===7){ const m=R.r.match(/^(.*[aiuf])(.)$/); d.step('3.1.78',[m[1]+'na'+m[2],...d.T.slice(1)],{g:'śnam is put after the last vowel of the root, and its ś and m are dropped.',te:'ధాతువు చివరి అచ్చు తర్వాత శ్నమ్ చేరుతుంది; దానిలో శ్, మ్ లోపిస్తాయి.'}); } else if(R.g===3){ d.affix('3.1.68',1,'[S]a[p]',['1.3.8','1.3.3']); d.step('2.4.75',[d.T[0],d.T[2]]); d.step('6.1.10',[R.r+R.r,d.T[1]]); d.step('7.4.59',[R.r[0]+'a'+R.r,d.T[1]]); if(R.r[0]==='D') d.step('8.4.54',['daDA',d.T[1]]); } else if(R.g===5) vik('3.1.73','[S]nu',['1.3.8']); else if(R.g===8) vik('3.1.79','u',[]); else if(R.g===9) vik('3.1.81','[S]nA',['1.3.8']); }
   // Endings of the lakāra. x is the ending as it stands
-  const E=(s,x)=>{ if(t.e!==x) t.setE(s,x); }, liN=la==='liN', opt=liN, tin=['laN','low'].includes(la);
-  const jha=()=>{ if(t.e[0]==='J') t.setE('7.1.3','ant'+t.e.slice(1)); };
+  const E=(s,x)=>{ if(t.e!==x) t.setE(s,x); }, liN=la==='liN', opt=liN, tin=['laN','low'].includes(la), red=R.g===3;
+  const jha=()=>{ if(t.e[0]==='J') red&&!fut&&!pas?t.setE('7.1.4','at'+t.e.slice(1)):t.setE('7.1.3','ant'+t.e.slice(1)); };
   if(A){
     if(liN){ if(k===2) E('3.4.105','ran'); if(k===6) E('3.4.106','a'); t.setE('3.4.102','sIy'+t.e); t.setE('7.2.79',t.e.slice(1)); if(/^Iy[^aAiI]/.test(t.e)) t.setE('6.1.66','I'+t.e.slice(2)); }
     else { if(them) jha(); else if(k===2) E('7.1.5','ata');
-      if(la!=='laN'){ if(k===3) E('3.4.80','se'); else E('3.4.79',t.e.replace(/(Am|am|a|i)$/,'e'));
+      if(!past){ if(k===3) E('3.4.80','se'); else E('3.4.79',t.e.replace(/(Am|am|a|i)$/,'e'));
         if(la==='low'){ if(pu===2){ E('3.4.93',t.e.replace(/e$/,'E')); E('3.4.92','A'+t.e); if(k===6) E('6.1.90','E'); } else if(k===3||k===5) E('3.4.91',k===3?'sva':'Dvam'); else E('3.4.90',t.e.replace(/e$/,'Am')); } }
     } }
   else { const ant=()=>{ if(k===2&&!(liN)) jha(); };
     if(liN){ if(k===2) E('3.4.108','us'); if([1,4,5,6].includes(k)) E('3.4.101',{1:'tAm',4:'tam',5:'ta',6:'am'}[k]); else if(k===0||k===3) E('3.4.100',cut(t.e)); else if(k>6) E('3.4.99',cut(t.e)); t.setE('3.4.103','yAs'+t.e); t.setE('7.2.79',t.e.replace('yAs','yA')); if(them){ t.setE('7.2.80',t.e.replace('yA','iy')); if(/^iy[^aAiIuU]/.test(t.e)) t.setE('6.1.66','i'+t.e.slice(2)); } else if(k===2) t.setE('6.1.96','yus'); else if(k===6) t.setE('6.1.101','yAm'); }
-    else if(la==='laN'){ if(k===2&&R.g===2&&/A$/.test(R.r)&&d.may('3.4.111')){ E('3.4.111','us'); } ant(); if([1,4,5,6].includes(k)) E('3.4.101',{1:'tAm',4:'tam',5:'ta',6:'am'}[k]); else if([0,2,3].includes(k)&&/i$/.test(t.e)) E('3.4.100',cut(t.e)); else if(k>6) E('3.4.99',cut(t.e)); if(/nt$/.test(t.e)) t.setE('8.2.23',cut(t.e)); }
+    else if(past){ if(k===2&&red&&!fut) E('3.4.109','us'); if(k===2&&!fut&&R.g===2&&/A$/.test(R.r)&&d.may('3.4.111')){ E('3.4.111','us'); } ant(); if([1,4,5,6].includes(k)) E('3.4.101',{1:'tAm',4:'tam',5:'ta',6:'am'}[k]); else if([0,2,3].includes(k)&&/i$/.test(t.e)) E('3.4.100',cut(t.e)); else if(k>6) E('3.4.99',cut(t.e)); if(/nt$/.test(t.e)) t.setE('8.2.23',cut(t.e)); }
     else if(la==='low'){ ant(); if(k===0||k===2) E('3.4.86',cut(t.e)+'u'); else if([1,4,5].includes(k)) E('3.4.101',{1:'tAm',4:'tam',5:'ta'}[k]); else if(k===3) E('3.4.87','hi'); else { if(k===6) E('3.4.89','ni'); else E('3.4.99',cut(t.e)); E('3.4.92','A'+t.e); } }
     else ant(); }
-  if(fut) future(d,t,R); else if(pas) passive(d,t,R); else if(them) present(d,t,R); else athematic();
+  if(la==='luw') return luT(); if(fut) future(d,t,R); else if(pas) passive(d,t,R); else if(them) present(d,t,R); else athematic();
   if(them) thematic();
   t.shatva();
-  if(la==='laN'){ const x=d.T[0]; if(R.r==='i'&&x[0]==='y') d.step('6.4.72',['A'+x,...d.T.slice(1)]); else if(isV(x[0])){ d.step('6.4.72',['A',...d.T]); const y=({a:'A',A:'A',i:'E',I:'E',u:'O',U:'O',e:'E',f:'Ar'})[x[0]]+x.slice(1); d.step(R.r==='as'&&x[0]==='A'?'6.1.101':'6.1.90',[y,...d.T.slice(2)]); } else { d.step('6.4.71',['a',...d.T]); if(/^C/.test(x)){ d.step('6.1.73',['at',...d.T.slice(1)]); d.step('8.4.40',['ac',...d.T.slice(1)]); } } }
-  natva(d,(d.T[0]==='a'&&la==='laN'?1:0)+own.r.length-1);
+  aug(); function aug(){ if(past){ const x=d.T[0]; if(R.r==='i'&&x[0]==='y') d.step('6.4.72',['A'+x,...d.T.slice(1)]); else if(isV(x[0])){ d.step('6.4.72',['A',...d.T]); const y=({a:'A',A:'A',i:'E',I:'E',u:'O',U:'O',e:'E',f:'Ar'})[x[0]]+x.slice(1); d.step(R.r==='as'&&x[0]==='A'?'6.1.101':'6.1.90',[y,...d.T.slice(2)]); } else { d.step('6.4.71',['a',...d.T]); if(/^C/.test(x)){ d.step('6.1.73',['at',...d.T.slice(1)]); d.step('8.4.40',['ac',...d.T.slice(1)]); } } } }
+  natva(d,(d.T[0]==='a'&&past?1:0)+own.r.length-1);
   d.step('1.4.14',null,{g:'What ends in a sup or tiṅ suffix is a pada.',te:'సుప్ లేదా తిఙ్ చివర ఉన్నది పదం.'}); prefix(d,up,own); visarga(d);
 
   // The stem ends in a: it meets the ending
@@ -92,6 +93,12 @@ function verb(d,R,la,pr,pu,n,pa,up){ const t=tools(d,R), k=pu*3+n, pas=pr==='kar
     if(/^[mv]/.test(e)) return w('7.3.101',cut(s)+'A',e);
     if(/^am$/.test(e)&&!A) return w('6.1.97',cut(s),e); if(/^(ant|an$|a$)/.test(e)||e==='e') return w('6.1.97',cut(s),e);
     if(/^[iI]/.test(e)) return w('6.1.87',cut(s),'e'+e.slice(1)); if(/^A/.test(e)) return w('6.1.101',cut(s),e); if(/^E/.test(e)) return w('6.1.88',cut(s),e); }
+  // luṭ: tās with its own endings
+  function luT(){ const i=()=>d.T.length-1, set=(s,x,e)=>{ d.step(s,[...d.T.slice(0,-2),x,e]); }; if(/E$/.test(R.r)) t.setR('6.1.45',cut(R.r)+'A'); iT(d,t,R); strongJoin(d,t,R); const pre=()=>d.T[d.T.length-2]; let e=t.e;
+    if(pu===0){ set('2.4.85',pre(),['A','rO','ras'][n]); if(n===0){ set('6.4.143',cut(pre(),2),'A'); } else set('7.4.51',cut(pre()),t.e); }
+    else if(A){ e=t.e; if(k===3) set('3.4.80',pre(),'se'); else set('3.4.79',pre(),e.replace(/(Am|am|a|i)$/,'e')); if(k===3) set('7.4.50',cut(pre()),'se'); if(k===5) set('8.2.25',cut(pre()),t.e); if(k===6) set('7.4.52',cut(pre())+'h','e'); }
+    else if(k===3) set('7.4.50',cut(pre()),t.e);
+    natva(d,own.r.length-1); d.step('1.4.14',null,{g:'What ends in a sup or tiṅ suffix is a pada.',te:'సుప్ లేదా తిఙ్ చివర ఉన్నది పదం.'}); prefix(d,up,own); visarga(d); }
   function athematic(){ const weak=!(A?la==='low'&&pu===2:la==='low'?k===0||pu===2:pit&&!liN); const w=(q,...z)=>d.step(q,z); if(weak&&!A&&!liN||A&&!(la==='low'&&pu===2)) d.step('1.2.4',null,{g:'This ending counts as if it had the marker ṅ.',te:'ఈ ప్రత్యయం ఙిత్ వంటిది.'});
     const hi=la==='low'&&k===3&&!A;
     if(R.g===5||R.g===8){ let [a,v,e]=d.T;
@@ -103,6 +110,14 @@ function verb(d,R,la,pr,pu,n,pa,up){ const t=tools(d,R), k=pu*3+n, pas=pr==='kar
     if(R.g===9){ let [a,v,e]=d.T; const samp=()=>{ if(a==='grah'){ w('6.1.16','gfh',v,e); a='gfh'; } if(a==='pU'||a==='lU'){ w('7.3.80',cut(a)+'u',v,e); a=cut(a)+'u'; } if(a==='jYA'){ w('7.3.79','jA',v,e); a='jA'; } }; samp();
       if(hi&&!isV(last(a))){ w('3.1.83',a,'Ana',e); return w('6.4.105',a,'Ana',''); }
       if(!weak){ if(/^A/.test(e)) w('6.1.101',a,'n',e); else if(e==='am') w('6.1.101',a,'n','Am'); else if(e==='E') w('6.1.88',a,'n',e); return; } if(e==='am') return w('6.1.101',a,'n','Am'); if(isV(e[0])) return w('6.4.112',a,'n',e); return w('6.4.113',a,'nI',e); }
+    if(R.g===3){ let e=t.e; const [S1,W1]=SLU[R.r], j=(a,b)=>{ if(/^[tTsD]/.test(b)&&a==='daD'){ w('8.2.38','DaD',b); a='DaD'; if(/^[tTs]/.test(b)||b[0]==='D'){} } if(b[0]==='D'){ w('8.4.53',cut(a)+'d',b); } else if(/^[tTs]/.test(b)) w('8.4.55',cut(a)+'t',b); };
+      if(hi){ w('6.4.119',cut(R.r)+'e',e); return; } if(e==='us'){ if(liN) { w('6.4.112',W1,e); return; } return w('6.4.112',W1,e); }
+      if(!weak){ if(/^A/.test(e)||e==='am') w('6.1.101',cut(S1),'A'+e.slice(1)); else if(e[0]==='E') w('6.1.88',cut(S1),e); return; }
+      w('6.4.112',W1,e); return j(W1,e); }
+    if(R.g===7){ let a=d.T[0], e=t.e; if(hi&&/[^aAiIuUfFeEoOnmyrlvh]$/.test(a)) { w('6.4.101',a,'Di'); e='Di'; }
+      if(weak||hi){ a=a.replace(/na(.)$/,'n$1'); w('6.4.111',a,e); }
+      if(e.length===1&&!isV(e)){ const l=last(a), x=/[jc]/.test(l)?'k':'t'; w('6.1.68',a,''); a=cut(a)+({k:'g',t:'d'})[x]; w(x==='k'?'8.2.30':'8.2.39',a,''); if(k===3&&x==='t'&&d.may('8.2.75')){ w('8.2.75',cut(a)+'r',''); w('8.3.15',cut(a)+'H',''); return; } return; }
+      t.meet(); a=d.T[0]; e=d.T[1]; const m=a.match(/^(.*)n([^aAiIuUfFeEoO])$/); if(m){ w('8.3.24',m[1]+'M'+m[2],e); w('8.4.58',m[1]+({k:'N',g:'N',K:'N',G:'N',c:'Y',j:'Y',t:'n',d:'n',D:'n',T:'n'})[m[2]]+m[2],e); const y=d.T[0]; if(/n[tTdD]$/.test(y)&&/^[tTdD]/.test(e)&&d.may('8.4.65')) w('8.4.65',cut(y),e); } return; }
     if(R.r==='as'){ let e=t.e; if(la==='low'&&k===3){ w('6.4.119','e',e); w('6.4.101','e','Di'); return; }
       if(la==='laN'){ if(k===0||k===3) w('7.3.96','as','I'+e); return; } if(la!=='law'?weak:weak){ w('6.4.111','s',e); return; } if(la==='law'&&k===3) w('7.4.50','a',e); return; }
     if(R.r==='i'){ let e=t.e; if(!weak){ w('7.3.84','e',e); if(isV(e[0])) w('6.1.78','ay',e); if(/^s./.test(e)) w('8.3.59','e','z'+e.slice(1)); return; } if(isV(e[0])&&!(la==='laN'&&k===6)) w('6.4.81','y',e); else if(k===6&&la==='laN'){ w('7.3.84','e',e); w('6.1.78','ay',e); } return; }

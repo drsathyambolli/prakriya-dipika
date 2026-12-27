@@ -12,26 +12,28 @@ function make(x){ const R=ROOTS[x.root];
 const dress=s=>{ const m=SU[s.s]||['','','']; return {...s,sutra:m[0],type:m[1],meaning:m[2]}; };
 // Every form of x with its steps; the form `word` (SLP1) comes first
 function derive(x,word){ const w=word&&T.norm(word), r=make(x).map(f=>({form:T.deva(f.form),slp:f.form,steps:f.steps.map(dress)})); if(w) r.sort((a,b)=>(T.norm(a.slp)!==w)-(T.norm(b.slp)!==w)); return r; }
-const forms=x=>{ try{ return make(x).map(f=>T.deva(f.form)); }catch(e){ return []; } };
+const forms=x=>{ try{ return quiet(make)(x).map(f=>T.deva(f.form)); }catch(e){ return []; } };
 function cell(x){ return x.k==='verb'?`${PER[x.pu]} ${NUM[x.n]}`:x.k==='krt'&&V.IND.includes(x.kr)?'':`${CASE[x.c]} ${NUM[x.n]}`; }
 function what(x){ const R=ROOTS[x.root]; if(x.k==='verb') return V.LA[x.la][2]+(x.pr==='karmaRi'?', passive':R.p==='U'?(x.pa==='A'?', ātmanepada':', parasmaipada'):''); if(x.k==='krt'&&V.IND.includes(x.kr)) return 'indeclinable'; return GEN[x.g]; }
 // [text] is Sanskrit in Devanagari, the rest is plain
 function base(x){ if(x.k==='noun') return [[T.deva(x.stem)]]; const R=ROOTS[x.root]; return [...(x.up?[[T.deva(x.up)],' + ']:[]),'√',[T.deva(R.r)],...(R.g===10?[' + ṇic'+(R.caus?' (causative)':'')]:[]),...(x.k==='krt'?[' + '+V.KRT[x.kr][3]]:[])]; }
-const note=x=>x.k==='noun'?(NOUNS.has(x.stem)?'':'if a stem'):`${ROOTS[x.root].en}, class ${ROOTS[x.root].own||ROOTS[x.root].g}`;
+const known=s=>NOUNS.has(s)||s in N.OWN;
+const note=x=>x.k==='noun'?(known(x.stem)?'':'if a stem'):`${ROOTS[x.root].en}, class ${ROOTS[x.root].own||ROOTS[x.root].g}`;
 
 /* From a word back to its parts: all verbs and kṛdanta stems are made once and kept */
 let verbs=null, stems=null, at=0;
 const put=(m,k,v)=>{ const n=T.norm(k); m.has(n)?m.get(n).push(v):m.set(n,[v]); };
+function quiet(f){ return (...a)=>{ const was=K.quick.on; K.quick.on=true; try{ return f(...a); } finally { K.quick.on=was; } }; }
 function indexRoot(R){ for(const pr of ['kartari','karmaRi']) for(const la of V.lakaras(R,pr)) for(const pa of pr==='karmaRi'?['A']:R.p==='U'?['P','A']:[R.p]) for(let pu=0;pu<3;pu++) for(let n=0;n<3;n++) for(const f of V.conjugate(R,la,pr,pu,n,pa)) put(verbs,f.form,{k:'verb',root:R.id,la,pr,pa,pu,n});
   for(const kr of V.krts(R)) for(const f of V.stem(R,kr,'')) V.IND.includes(kr)?put(verbs,f.form,{k:'krt',root:R.id,kr}):put(stems,f.form+'.',{k:'krt',root:R.id,kr}); }
 // Does a part of the work and returns how much is done, 0 to 1, so that a page can show it
-function prepare(count=1e9){ if(!verbs){ verbs=new Map(); stems=new Map(); at=0; } for(const e=Math.min(ROOTS.length,at+count);at<e;at++) indexRoot(ROOTS[at]); return at/ROOTS.length; }
-const ENDS=['','a','A','i','I','u','U','f','an','in','as','at','vat','mat','is','us','ad','c'], TYAD=['tad','etad','yad','kim','asmad','yuzmad'];
-function candidates(w){ const o=new Set(TYAD); for(let n=w.length;n>=Math.max(1,w.length-7);n--){ const p=w.slice(0,n); for(const e of ENDS) if(!(e&&T.isV(p[p.length-1]))) o.add(p+e); if(/[iIuU]$/.test(p)) o.add(p.slice(0,-1)+({i:'I',I:'i',u:'U',U:'u'})[p[p.length-1]]); if(/A$/.test(p)) o.add(p.slice(0,-1)+'a'); if(/a$/.test(p)) o.add(p.slice(0,-1)+'A'); if(/[eEoO]$/.test(p)) for(const v of 'aAiIuU') o.add(p.slice(0,-1)+v); } 
+function prepare(count=1e9){ if(!verbs){ verbs=new Map(); stems=new Map(); at=0; } for(const e=Math.min(ROOTS.length,at+count);at<e;at++) quiet(indexRoot)(ROOTS[at]); return at/ROOTS.length; }
+const ENDS=['','a','A','i','I','u','U','f','an','in','as','at','vat','mat','is','us','ad','c'], TYAD=['tad','etad','yad','kim','asmad','yuzmad','idam','adas'], OWN=N.OWN;
+function candidates(w){ const o=new Set([...TYAD,...Object.keys(OWN)]); for(let n=w.length;n>=Math.max(1,w.length-7);n--){ const p=w.slice(0,n); for(const e of ENDS) if(!(e&&T.isV(p[p.length-1]))) o.add(p+e); if(/[iIuU]$/.test(p)) o.add(p.slice(0,-1)+({i:'I',I:'i',u:'U',U:'u'})[p[p.length-1]]); if(/A$/.test(p)) o.add(p.slice(0,-1)+'a'); if(/a$/.test(p)) o.add(p.slice(0,-1)+'A'); if(/[eEoO]$/.test(p)) for(const v of 'aAiIuU') o.add(p.slice(0,-1)+v); } 
   for(const s of [...o]) if(/R/.test(s)&&/an$|[aA]$/.test(s)) o.add(s.replace(/R(?=a?n?$)/,'n')); return [...o]; }
-function hitCells(k,w,o){ for(let c=0;c<8;c++) for(let n=0;n<3;n++){ if(c===7&&TYAD.includes(k.stem)) continue; const x={...k,c,n}; let f; try{ f=make(x); }catch(e){ return; } if(f.some(y=>T.norm(y.form)===w)) o.push(x); } }
+function hitCells(k,w,o){ for(let c=0;c<8;c++) for(let n=0;n<3;n++){ if(c===7&&TYAD.includes(k.stem)) continue; const x={...k,c,n}; let f; try{ f=make(x); }catch(e){ if(k.stem in N.ONLY) continue; return; } if(f.some(y=>T.norm(y.form)===w)) o.push(x); } }
 const pre=(a,b)=>{ let i=0; while(i<a.length&&a[i]===b[i]) i++; return i; };
-function find(word){ const w0=T.word(word), w=T.norm(w0), hits=[]; prepare(); hits.push(...(verbs.get(w)||[]));
+const find=quiet(word=>{ const w0=T.word(word), w=T.norm(w0), hits=[]; prepare(); hits.push(...(verbs.get(w)||[]));
   // Upasargas: the word must be the upasarga joined to a form that is on the list
   const ups=UP.filter(u=>pre(u,w0)>=u.length-1); const tries=new Map();
   for(const u of ups) for(const key of tails(u,w)) for(const x of verbs.get(key)||[]){ const y=x.k==='verb'?(x.pr==='kartari'&&x.pa!=='A'&&V.turns(ROOTS[x.root],u)?null:{...x,up:u}):x.kr==='ktvA'?null:{...x,up:u}; if(y&&make(y).some(f=>T.norm(f.form)===w)) hits.push(y); }
@@ -39,15 +41,15 @@ function find(word){ const w0=T.word(word), w=T.norm(w0), hits=[]; prepare(); hi
   if(/ya$/.test(w)) for(const u of ups) for(const R of ROOTS) if(V.krts(R).includes('ktvA')&&make({k:'krt',root:R.id,kr:'ktvA',up:u}).some(f=>T.norm(f.form)===w)) hits.push({k:'krt',root:R.id,kr:'ktvA',up:u});
   const seen=new Set(), krtAt=(s,up)=>{ for(const x of stems.get(s+'.')||[]) for(const g of ['m','f','n']){ const k=x.root+x.kr+up+g; if(seen.has(k)) continue; seen.add(k); if(['Rvul','tfc'].includes(x.kr)&&g==='n'||x.kr==='GaY'&&g!=='m'||x.kr==='lyuw'&&g!=='n') continue; hitCells({...x,...(up?{up}:{}),g},w,hits); } };
   for(const s of candidates(w0)){ for(const y of [s,s.replace(/A$/,'a'),s.replace(/tavatI$|tavaty.*$/,'tavat'),s.replace(/trI$/,'tf'),s.replace(/ikA?$/,'aka')]){ krtAt(y,''); if(stems) for(const u of ups) for(const t of tails(u,y)) krtAt(t,u); }
-    const plain=/[aAiIuUfFeEoO]/.test(s)&&s.length>1; if(plain) for(const g of /^(as|yuz)mad$/.test(s)?['m']:['m','f','n']) if(N.can(s,g)&&pre(s,w0)>=Math.min(s.length,2)-1) hitCells({k:'noun',stem:s,g},w,hits); }
-  return group(hits,w0); }
+    const plain=/[aAiIuUfFeEoO]/.test(s)&&s.length>1; if(plain) for(const g of /^(as|yuz)mad$/.test(s)?['m']:['m','f','n']) if(N.can(s,g)&&(OWN[s]||pre(s,w0)>=Math.min(s.length,2)-1)) hitCells({k:'noun',stem:s,g},w,hits); }
+  return group(hits,w0); });
 // What may stand after an upasarga in the word w, with vowel sandhi undone
 function tails(u,w){ const o=new Set(), l=u[u.length-1], r=u.slice(0,-1); if(w.startsWith(u)) o.add(w.slice(u.length)); const t=w.slice(r.length); if(!w.startsWith(r)) return [];
   const add=(x,...v)=>{ if(t.startsWith(x)) v.forEach(y=>o.add(y+t.slice(x.length))); };
   if('aA'.includes(l)){ add('A','a','A'); add('e','i','I'); add('o','u','U'); add('ar','f'); add('E','e','E'); add('O','o','O'); } if(l==='i'){ add('y',''); add('I','i','I'); } if(l==='u'){ add('v',''); add('U','u','U'); } if(l==='m') add('M',''); if('sr'.includes(l)) add(t[0],''); if(l==='d') add(t[0],'');
   for(const x of [...o]){ if(x[0]==='R') o.add('n'+x.slice(1)); if(/^zW/.test(x)) o.add('sT'+x.slice(2)); if(/^cC/.test(x)) o.add(x.slice(1)); if(/^cC/.test(x)) o.add('S'+x.slice(2)); if(/R[iaAeo]/.test(x)) o.add(x.replace(/R(?=[^R]*$)/,'n')); } return [...o]; }
 function group(hits,w){ const m=new Map(); for(const x of hits){ const key=JSON.stringify([x.k,x.stem,x.root,x.kr,x.up,x.g,x.la,x.pr,x.pa]); if(!m.has(key)) m.set(key,{x,base:base(x),what:what(x),note:note(x),cells:[]}); if(!m.get(key).cells.some(y=>y.cell===cell(x))) m.get(key).cells.push({cell:cell(x),x}); }
-  const score=({x,cells})=>{ let s=x.k==='verb'?20:x.k==='krt'?24:NOUNS.has(x.stem)?10:50; if(x.k==='krt'&&['tfc','Rvul','GaY','lyuw'].includes(x.kr)) s+=6; if(x.up) s+=1; if(x.k!=='noun'&&ROOTS[x.root].caus) s+=2; if(x.k==='verb'&&x.pr==='karmaRi') s+=1; if(x.k==='noun'){ if(!/a$/.test(x.stem)) s+=3; if(x.g!=='m') s+=1; if(cells.every(c=>c.x.c===7)) s+=30; if(/[eEoO]$/.test(x.stem)) s+=20; if(/as$/.test(x.stem)&&(x.g==='n')===(x.stem==='candramas')) s+=6; if(/as$/.test(x.stem)&&x.g==='f') s+=20; if(NOUNS.has(x.stem)&&x.g==='n'&&/a$/.test(x.stem)) s+=1; } return s; };
+  const score=({x,cells})=>{ if(x.k==='noun'&&x.stem in N.OWN) return 6+(x.g!=='m')+(cells.every(c=>c.x.c===7)?30:0); let s=x.k==='verb'?20:x.k==='krt'?24:known(x.stem)?10:50; if(x.k==='krt'&&['tfc','Rvul','GaY','lyuw'].includes(x.kr)) s+=6; if(x.up) s+=1; if(x.k!=='noun'&&ROOTS[x.root].caus) s+=2; if(x.k==='verb'&&x.pr==='karmaRi') s+=1; if(x.k==='noun'){ if(!/a$/.test(x.stem)) s+=3; if(x.g!=='m') s+=1; if(cells.every(c=>c.x.c===7)) s+=30; if(/[eEoO]$/.test(x.stem)) s+=20; if(/as$/.test(x.stem)&&(x.g==='n')===(x.stem==='candramas')) s+=6; if(/as$/.test(x.stem)&&x.g==='f') s+=20; if(NOUNS.has(x.stem)&&x.g==='n'&&/a$/.test(x.stem)) s+=1; } return s; };
   const out=[...m.values()]; out.forEach(g=>{ g.score=score(g); g.cells.sort((a,b)=>(a.x.c===7)-(b.x.c===7)); }); return out.sort((a,b)=>a.score-b.score); }
 
 // Joins words written with spaces; ! after a word marks a dual that stays apart

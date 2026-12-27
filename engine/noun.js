@@ -8,15 +8,20 @@ const SUP=[['s[u~]','1.3.2'],['O'],['[j]as','1.3.7'],['am'],['O[w]','1.3.3'],['[
 const CASE=[['2.3.46','The first case expresses only the stem meaning, gender, measure or number.','ప్రాతిపదికార్థం మాత్రమే చెప్పినప్పుడు ప్రథమ.'],['2.3.2','The second case is used here for the object (karman).','కర్మ అర్థంలో ద్వితీయ.'],['2.3.18','The third case is used here for the agent or the instrument.','కర్త లేదా కరణ అర్థంలో తృతీయ.'],['2.3.13','The fourth case is used here for the recipient (sampradāna).','సంప్రదాన అర్థంలో చతుర్థి.'],['2.3.28','The fifth case is used here for the point of departure (apādāna).','అపాదాన అర్థంలో పంచమి.'],['2.3.50','The sixth case is used here for a remaining relation, such as owner and owned.','సంబంధం వంటి శేష అర్థంలో షష్ఠి.'],['2.3.36','The seventh case is used here for the location (adhikaraṇa).','అధికరణ అర్థంలో సప్తమి.'],['2.3.47','The first case is used here for addressing someone.','సంబోధనలో ప్రథమ.']];
 const NUM=[['1.4.22','One is meant, so the singular is used.','ఒకటి కాబట్టి ఏకవచనం.'],['1.4.22','Two are meant, so the dual is used.','రెండు కాబట్టి ద్వివచనం.'],['1.4.21','Many are meant, so the plural is used.','అనేకం కాబట్టి బహువచనం.']];
 const SARVA=['sarva','viSva','eka','anya','itara','katara','katama','pUrva','para','sva'], TYAD=['tad','etad','yad'], NOT=['saKi','pati','strI','go','nO','rE','div','ap','pums','adas','idam','paTin','maTin','ahan','asTi','akzi','daDi','sakTi','Svan','yuvan','maGavan','tri','dvi','catur','lakzmI','SrI','DI','BI','hrI','BU','BrU','jarA','kroSwu','anaquh'];
+// Stems with their own rules, with their genders
+const OWN={saKi:'m',pati:'m',strI:'f',SrI:'f',DI:'f',BI:'f',hrI:'f',BU:'f',BrU:'f',lakzmI:'f',go:'mf',nO:'f',rE:'m',idam:'mfn',adas:'mfn',div:'f',ap:'f',puMs:'m',paTin:'m',maTin:'m',ahan:'n',asTi:'n',daDi:'n',akzi:'n',sakTi:'n',Svan:'m',yuvan:'m',maGavan:'m',tri:'mfn',catur:'mfn',dvi:'mfn',paYcan:'mfn',saptan:'mfn',navan:'mfn',daSan:'mfn'};
+// Stems used in one number only
+const ONLY={tri:2,catur:2,paYcan:2,saptan:2,navan:2,daSan:2,ap:2,dvi:1};
 const VRDDHI_R=['svasf','naptf'], KIN=['pitf','mAtf','BrAtf','duhitf','jAmAtf','devf','nf','yAtf','nanAndf'];
 
 // Whether this engine can decline the stem in this gender ('m', 'f' or 'n')
-function can(b,g){
+function can(b,g){ if(OWN[b]) return OWN[b].includes(g);
   if(['yuzmad','asmad'].includes(b)) return true; if(b==='kim'||TYAD.includes(b)) return true; if(NOT.includes(b)||b.length<2||!/[aAiIuUfeo]/.test(b)) return false; const l=last(b);
   if(l==='a') return g!=='f'; if(l==='A') return g==='f'; if('iu'.includes(l)) return true; if(l==='I'||l==='U') return g==='f'; if(l==='f') return g==='f'?['mAtf','duhitf','svasf','yAtf','nanAndf'].includes(b):g==='m'&&!['mAtf','duhitf','svasf','yAtf','nanAndf'].includes(b);
   if(/.an$/.test(b)) return g!=='f'; if(/.in$/.test(b)) return g!=='f'; if(/[aAiu]t$/.test(b)) return g!=='f'||!/at$/.test(b); if(/as$/.test(b)) return true; if(/[iu]s$/.test(b)) return g==='n'; if(/[aAiu]c$/.test(b)) return b!=='prAc'&&g==='f'; if(/[aiu]d$/.test(b)) return g!=='n'; return false; }
 
 function noun(d,b,g,c,n,o={}){
+  if(ONLY[b]!==undefined&&ONLY[b]!==n) throw Error('This stem is not used in that number.'); if(c===7&&(ONLY[b]!==undefined&&b!=='ap'||b==='idam'||b==='adas')) throw Error('This stem has no vocative.');
   const voc=c===7, i=(voc?0:c)*3+n, strong=i<5&&g!=='n', S=(...a)=>d.step(...a), B=d.T.length?d.T.length-1:0;
   if(o.made) S('1.2.46',null,{name:[b,'prātipadika','ప్రాతిపదిక']}); else S('1.2.45',[b]);
   if(o.pre) o.pre(d);
@@ -40,7 +45,7 @@ function noun(d,b,g,c,n,o={}){
   const si=()=>{ w(g==='f'?'7.1.18':'7.1.19',b,'[S]I'); w('1.3.9',b,'I'); };
   let vow=isV(last(b));
 
-  if(b==='yuzmad'||b==='asmad') person(); else {
+  if(b==='yuzmad'||b==='asmad') person(); else if(OWN[b]) own(b); else {
     let pron=SARVA.includes(b), base=b;
     if(TYAD.includes(b)||b==='kim'){ pron=true;
       if(g==='n'&&(i===0||i===3)){ luk(); }
@@ -60,7 +65,7 @@ function noun(d,b,g,c,n,o={}){
     if(i===2) return merge('6.1.102'); if(i===3) return merge('6.1.107'); if(i===5) return sas();
     if(i===6){ w('7.1.12',b,'ina'); return merge('6.1.87'); }
     if(i===7||i===10||i===13) return w('7.3.102',cut(b)+'A',e);
-    if(i===8){ w('7.1.9',b,'Es'); return merge('6.1.88'); }
+    if(i===8){ if(['a','ada'].includes(b)) S('7.1.11',null,{g:'After idam and adas the ending bhis does not become ais.',te:'ఇదమ్, అదస్ తర్వాత భిస్ స్థానంలో ఐస్ రాదు.'}); else { w('7.1.9',b,'Es'); return merge('6.1.88'); } }
     const opt=()=>!['pUrva','para','sva'].includes(b)||d.may('7.1.16');
     if(i===9){ if(pron){ w('7.1.14',b,'smE'); return; } w('7.1.13',b,'ya'); return w('7.3.102',cut(b)+'A',e); }
     if(i===12&&pron&&opt()) return w('7.1.15',b,'smAt'); if(i===12){ w('7.1.12',b,'At'); return merge('6.1.101'); }
@@ -96,6 +101,40 @@ function noun(d,b,g,c,n,o={}){
     if(isV(e[0])){ if(an&&!/[^aAiIuUfFeEoO][mv]an$/.test(b)&&(i!==18||d.may('6.4.136'))) lop(); return; }
     if(pada&&(an||IN)) w('8.2.7',cut(b),e); }
   function lop(){ name('1.4.18',b,'bha','భ'); w('6.4.134',cut(b,2)+'n',e); if(/[cj]n$/.test(b)) w('8.4.40',cut(b)+'Y',e); }
+  // Stems with their own rules
+  function own(B){ const drop=()=>bye('6.1.68'), iy=()=>w(B==='strI'?'6.4.79':'6.4.77',cut(b)+(last(b)==='I'?'iy':'uv'),e), tyad=x=>{ w('7.2.102',cut(b)+'a',e); w('6.1.97',cut(b),e); }, tap=()=>{ S('4.1.4',[b,'[w]A[p]',e]); S('1.3.9',[b,'A',e]); w('6.1.101',cut(b)+'A',e); };
+    if(B==='saKi'||B==='pati'){ const s=B==='saKi';
+      if(voc&&n===0) return iu(); if(s&&i===0){ w('7.1.93','saKan',e); long1('6.4.8'); drop(); return w('8.2.7',cut(b),''); }
+      if(s&&i<5){ S('7.1.92',null,{g:'After sakhi this ending counts as if it had the marker ṇ.',te:'సఖి తర్వాత ఈ ప్రత్యయం ణిత్ వంటిది.'}); w('7.2.115','saKE',e); return ay(); }
+      if(i<6||!isV(e[0])||i===17) return iu(); S(s?'1.4.7':'1.4.8',null,{g:s?'sakhi is not called ghi.':'pati alone is not called ghi; it is so only at the end of a compound.',te:s?'సఖి కి ఘి అని పేరు లేదు.':'సమాసం చివర ఉంటేనే పతి కి ఘి అని పేరు.'});
+      if(i===18) w('7.3.118',b,'O'); yan(); if(i===12||i===15) w('6.1.112',b,'us'); return; }
+    if(B==='strI'){ if(voc&&n===0||i===0||i===17) return nadi(); name('1.4.3',b,'nadī','నదీ'); if(!isV(e[0])) return; if((i===3||i===5)&&!d.may('6.4.80')) return merge(i===3?'6.1.107':'6.1.102'); if(i===18) w('7.3.116',b,'Am'); if(nIt) at(); return iy(); }
+    if(['SrI','DI','BI','hrI','BU','BrU'].includes(B)){ if(i===0||!isV(e[0])) return; if((nIt||i===17)&&d.may(i===17?'1.4.5':'1.4.6')){ name(i===17?'1.4.5':'1.4.6',b,'nadī','నదీ'); if(i===17) return w('7.1.54',b,'n'+e); if(i===18) w('7.3.116',b,'Am'); at(); } return iy(); }
+    if(B==='lakzmI') return i===0&&!voc?undefined:nadi();
+    if(B==='go'){ if(i===3||i===5){ return w('6.1.93','gA',e.slice(1)); } if(strong){ S('7.1.90',null,{g:'After go this ending counts as if it had the marker ṇ.',te:'గో తర్వాత ఈ ప్రత్యయం ణిత్ వంటిది.'}); w('7.2.115','gO',e); } if(i===12||i===15) return w('6.1.110',b,e.slice(1)); if(isV(e[0])) ay(); return; }
+    if(B==='nO'){ if(isV(e[0])) ay(); return; } if(B==='rE'){ if(isV(e[0])) return ay(); return w('7.2.85','rA',e); }
+    if(B==='div'){ if(i===0){ w('7.1.84','diO',e); return w('6.1.77','dyO',e); } if(!isV(e[0])){ w('6.1.131','diu',e); w('6.1.77','dyu',e); } return; }
+    if(B==='ap'){ if(i===2) return long1('6.4.11'); if(e[0]==='B') return w('7.4.48','at',e); return; }
+    if(B==='puMs'){ if(strong){ w('7.1.89','pumas',e); num('7.1.70'); if(!(voc&&n===0)) long1('6.4.10'); if(i===0) drop(); return; } if(!isV(e[0])){ w('8.2.23','pum',e); w('8.3.23','puM',e); } return; }
+    if(B==='paTin'||B==='maTin'){ if(strong){ const p=B[0]; if(i===0) w('7.1.85',p+'aTiA',e); w('7.1.86',b.replace('i','a'),e); w('7.1.87',b.replace('T','nT'),e); if(i===0) return w('6.1.101',p+'anTA',e); return long1('6.4.8'); } if(isV(e[0])){ name('1.4.18',b,'bha','భ'); return w('7.1.88',B.slice(0,3),e); } return w('8.2.7',cut(b),e); }
+    if(B==='ahan'){ if(i===0||i===3){ luk(); return w('8.2.69','ahar',''); } if(!isV(e[0])){ w('8.2.68','ahar',e); if(e[0]==='B'){ w('6.1.114','ahau',e); return w('6.1.87','aho',e); } w('8.3.15','ahaH',e); if(d.may('8.3.36')) w('8.3.36','ahas',e); return; } return cons(); }
+    if(['asTi','daDi','akzi','sakTi'].includes(B)){ if(i>5&&isV(e[0])){ w('7.1.75',cut(b)+'an',e); if(i!==18||d.may('6.4.136')) lop(); return; } return iu(); }
+    if(['Svan','yuvan','maGavan'].includes(B)){ if(strong||!isV(e[0])) return cons(); name('1.4.18',b,'bha','భ'); w('6.4.133',B.slice(0,-3)+'uan',e); w('6.1.108',cut(b,2)+'n',e); const x=b[b.length-3]; if(x==='u') w('6.1.101',cut(b,3)+'Un',e); if(x==='a') w('6.1.87',cut(b,3)+'on',e); return; }
+    if(B==='tri'&&g==='m') { if(i===17){ w('7.1.53','traya',e); return nut(); } return iu(); } if(B==='tri'&&g==='n'){ if(i===17){ w('7.1.53','traya',e); return nut(); } return iu(); }
+    if((B==='tri'||B==='catur')&&g==='f'){ w('7.2.99',B==='tri'?'tisf':'catasf',e); if(i===17){ w('7.1.54',b,'n'+e); return S('6.4.4',null,{g:'The vowel of tisṛ and catasṛ does not become long.',te:'తిసృ, చతసృ అచ్చు దీర్ఘం కాదు.'}); } if(isV(e[0])) w('7.2.100',cut(b)+'r',e); return; }
+    if(B==='catur'){ if(g==='n'&&(i===2||i===5)) sha(); if(i===2||g==='n'&&i===5){ w('7.1.98','catuAr',e); return w('6.1.77','catvAr',e); } if(i===17) return w('7.1.55',b,'n'+e); return; }
+    if(B==='dvi'){ w('7.2.102','dva',e); if(g==='f'){ tap(); return longA(true); } return aStem(true); }
+    if(ONLY[B]===2){ if(i===2||i===5){ bye('7.1.22'); return w('8.2.7',cut(b),''); } if(i===17){ w('7.1.55',b,'n'+e); w('6.4.7',cut(b,2)+'An',e); } return w('8.2.7',cut(b),e); }
+    if(B==='idam'){ if(g==='n'&&(i===0||i===3)) return luk();
+      if(i===0){ S('7.2.108',null,{g:'The m of idam stays as it is.',te:'ఇదమ్ లోని మకారం అలాగే ఉంటుంది.'}); w(g==='f'?'7.2.110':'7.2.111',g==='f'?'iyam':'ayam',e); return drop(); }
+      tyad(); if(g==='f') tap(); const V=x=>x+(g==='f'?'A':'a'), st=g==='f'?longA:aStem;
+      if(i<6){ w('7.2.109',V('im'),e); return st(true); } if([6,16,19].includes(i)){ w('7.2.112',V('an'),e); return st(true); }
+      const hal=x=>w('7.2.113',x,e); if(i===17){ w('7.1.52',b,'s'+e); hal(V('')); return g==='f'?0:w('7.3.103','e',e); } if(!isV(e[0])){ hal(V('')); return st(true); } st(true); return hal(b.slice(2)); }
+    // adas
+    if(i===0&&g!=='n'){ w('7.2.107','ada','O'); w('7.2.106','asa',e); return merge('6.1.88'); } if(i===0||i===3&&g==='n') return luk();
+    tyad(); const mu=(x,y)=>w('8.2.80',x,y); if(g==='f') tap();
+    if(i===6&&g!=='f'){ mu('amu',e); S('8.2.3',null,{g:'Before nā the change to mu counts as done, so this stem is ghi.',te:'నా విషయంలో ము ఆదేశం సిద్ధంగానే ఉంటుంది, కాబట్టి ఇది ఘి.'}); return w('7.3.120','amu','nA'); }
+    (g==='f'?longA:aStem)(true); const t=b+e, v=t[2], rest=t.slice(3); if(v==='e'&&n===2) return w('8.2.81','amI',rest); mu('am'+({a:'u',e:'U',o:'U',A:'U',O:'U'})[v==='e'&&n!==2?'O':v],rest); }
   function person(){ const me=b==='asmad', put=(s,x)=>w(s,x+'ad',e), one=me?'ma':'tva', two=me?'Ava':'yuva', drop=()=>{ w('6.1.97',b.replace(/aad$/,'ad'),e); w('7.2.90',cut(b),e); }, pr=()=>w('6.1.97',b.replace(/aad$/,'ad'),e), aa=s=>{ w(s,cut(b)+'A',e); w('6.1.101',b.replace(/aA$/,'A'),e); }, y=()=>w('7.2.89',cut(b)+'y',e);
     if(i===0){ w('7.1.28',b,'am'); put('7.2.94',me?'aha':'tva'); drop(); merge('6.1.107'); } else if(i===1||i===4){ w('7.1.28',b,'am'); put('7.2.92',two); pr(); aa('7.2.88'); merge('6.1.107'); } else if(i===2){ w('7.1.28',b,'am'); put('7.2.93',me?'vaya':'yUya'); drop(); merge('6.1.107'); }
     else if(i===3){ w('7.1.28',b,'am'); put('7.2.97',one); pr(); aa('7.2.87'); merge('6.1.107'); } else if(i===5){ w('7.1.29',b,'ns'); aa('7.2.87'); w('8.2.23',b,'n'); } else if(i===6||i===18){ put('7.2.97',one); pr(); y(); } else if([7,10,13].includes(i)){ put('7.2.92',two); pr(); aa('7.2.86'); } else if(i===8||i===20) aa('7.2.86');
@@ -123,5 +162,5 @@ function noun(d,b,g,c,n,o={}){
   }
 }
 const decline=(b,g,c,n,o)=>K.all(d=>noun(d,b,g,c,n,o));
-const api={noun,decline,can,SUP,CASE}; if(node) module.exports=api; else root.PDNoun=api;
+const api={noun,decline,can,OWN,ONLY,SUP,CASE}; if(node) module.exports=api; else root.PDNoun=api;
 })(typeof self!=='undefined'?self:globalThis);

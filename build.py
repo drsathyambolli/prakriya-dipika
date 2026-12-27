@@ -11,4 +11,6 @@ for k, v in {"__CSS__": rd("web/style.css"), "__N__": str(sutras), "__R__": str(
              "__ENGINE__": "\n".join(rd(f"engine/{f}.js") for f in ORDER), "__APP__": rd("web/app.js")}.items():
     html = html.replace(k, v)
 (R / "index.html").write_text(html, encoding="utf-8", newline="\n")
+# The engine alone in one file, for use in other pages: it defines window.PD
+(R / "prakriya-dipika.js").write_text("// Prakriya-Dipika, (c) 2026 Dr. Bolli Sathyam, MIT licence. Joined by build.py from engine/.\n" + "\n".join(rd(f"engine/{f}.js") for f in ORDER), encoding="utf-8", newline="\n")
 print("index.html", len(html.encode()) // 1024, "KB")
