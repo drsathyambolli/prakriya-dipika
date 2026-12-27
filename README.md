@@ -1,84 +1,55 @@
 # Prakriyā-Dīpikā · प्रक्रियादीपिका
 
-**A Sanskrit toolkit that explains its rules**, by Bolli Sathyam. Built on [Vidyut](https://github.com/ambuda-org/vidyut) by Arun Prasad and the Ambuda project.
+**Sanskrit words, joined and derived by the rules of Pāṇini**, by Bolli Sathyam.
 
-One Rust core, used from a web page, the command line, Python and Rust. Text goes in in any Indian script or IAST.
+Open `index.html` in a browser. It is one small file and works offline.
 
-| Tool | What it does | Compared with Vidyut |
-|---|---|---|
-| **Word** | Finds how a finished word is made, and derives it rule by rule with its paradigm | Vidyut derives a word from its parts. New: the search from the word, the silent rules (†), meanings of 279 sūtras, explanations in English and Telugu, and the anuvṛtti of each sūtra with its origin |
-| **Sandhi** | Joins words and shows each sūtra | `vidyut-sandhi` gives results without rules. New: rules and explanations for every join, 1.1.11 and 6.1.132 |
-| **Sentence** | Splits a sentence into words and compounds into members, with a reading for each | `vidyut-cheda` does not split compounds. New: the splitter, which does, and the sandhi between the words found |
-| **Metre** | Names the metre, with weights, gaṇas and mātrās | `vidyut-chandas` has the fixed and mātrā metres. New: anuṣṭubh with its vipulās, and the nearest metre with the syllables that differ |
-| **Script** | Rewrites text in another script | `vidyut-lipi`, unchanged |
-| **Dictionary** | 12 million inflected forms in 15 MB | The format is `vidyut-kosha`. New: a builder that works in 8 GB of memory and keeps to the genders of the word list |
+- **Word:** type a word to see how it is made, or build one from a stem or root. The derivation shows every sūtra, with explanations in English or Telugu, and the paradigm follows.
+- **Sandhi:** join words and see each rule.
+- **Metre:** weights, gaṇas and mātrās, the anuṣṭubh with its vipulās, common fixed metres, the āryā family, and the syllables that miss the nearest metre.
+- **Script:** Devanagari, Telugu, Kannada, Malayalam, Gujarati, Bengali, Odia, IAST, Harvard-Kyoto and SLP1.
 
-The grammar itself, that is, choosing and applying the rules of Pāṇini, is `vidyut-prakriya` and is not changed.
-
-## Use
-
-**Web page.** Open `index.html`. It works offline. For **Sentence**, keep `dictionary/dictionary.dipika.gz` beside it on a server, or choose the file when the page asks.
-
-**Command line**
+## Command line
 
 ```bash
-cargo install --path dipika-cli
-dipika derive रामेण
-dipika join तत् शिवः
-dipika split "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन"
-dipika metre "धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः"
-dipika script Telugu धर्मः
-dipika --help          # also: find, lookup, scripts, --json, --telugu
+node cli.js derive रामेण
+node cli.js find गच्छन्ति
+node cli.js join "तत् शिवः"
+node cli.js metre "धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः"
 ```
 
-**Python:** `pip install ./dipika-python`, then see [dipika-python/README.md](dipika-python/README.md).
+Add `--telugu` for Telugu explanations or `--json` for data. In a program: `const P = require('./engine/main.js')`.
 
-**Rust**
+## What it covers
 
-```rust
-let d = dipika::Dipika::new();
-for step in &d.derive("(sup (:prAtipadika rAma) puM tftIyA eka)", "")?[0].steps { println!("{} {}", step.s, step.g); }
-```
+- **Nouns:** stems in a, ā, i, ī, u, ū, ṛ, an, in, as, is, us, at, vat, mat, c, t and d, the common pronouns, yuṣmad and asmad.
+- **Verbs:** 120 roots and most of their causatives, with laṭ, laṅ, loṭ, vidhiliṅ and lṛṭ, active and passive, with one upasarga.
+- **Kṛdantas:** kta, ktavatu, tavya, anīyar, tṛc, ṇvul, lyuṭ, ghañ, tumun, ktvā and lyap.
 
-## Limits
+It applies 314 sūtras.
 
-- Everything is made by machine and not checked by hand. The sūtra meanings, the Telugu wording and the page numbers of Harkare's *Pratyayakośa* also need a scholar's review.
-- The anuvṛtti (`data/anuvritti/`) is that of the University of Hyderabad (see Credits), errors included. The sūtra that each word comes from was traced here by machine; fewer than 1 word in 300 could not be traced.
-- The rule marked † for a case gives the usual reason. The sentence may have another.
-- The splitter takes the most probable words. It has not been measured on a tagged corpus. Its commonest mistakes are in case and gender (ते, जगतः), so other readings are listed.
-- The word search does not analyse compounds, desideratives, intensives or two upasargas. **Sentence** splits compounds.
-- Sandhi does not know what a word means, so a dual that stays apart is marked with `!`: `harī! etau`.
+## What it does not cover
+
+Liṭ, luṭ, luṅ, lṛṅ and āśīrliṅ; the present of roots of the third and seventh classes and of some others; irregular nouns such as sakhi, pati, strī, go, idam and adas; the short forms me, te, naḥ and vaḥ; compounds and taddhita suffixes. Some optional forms are left out.
+
+The derivations, meanings and Telugu wording are not checked by a scholar. Check them before you cite them.
 
 ## Develop
 
 ```
-dipika/             the core library          dipika-wasm/    the core for the browser
-dipika-cli/         the command line          dipika-python/  the core for Python
-dipika-dictionary/  builds the dictionary     web/            the page, joined into index.html by build.py
-data/               sūtras, roots, meanings   vendor/vidyut/  Vidyut, with four small additions
+engine/   text (scripts), core (the record of a derivation), noun, verb, sandhi, metre, roots, sutras, main
+web/      the page, joined with the engine into index.html by build.py
+tests/    paradigms, sandhi, metres and the word search
 ```
 
 ```bash
-cargo test --release -p dipika          # the core
-dipika-wasm/build.sh                    # the browser engine: wasm32 target, wasm-bindgen-cli 0.2.99, binaryen
-python3 build.py && node tests/page.js  # the page
+python3 build.py && node tests/test.js
 ```
-
-To rebuild the dictionary, see [dictionary/LICENSE.md](dictionary/LICENSE.md).
 
 ## Cite
 
-Bolli Sathyam. 2026. Prakriyā-Dīpikā: A Sanskrit toolkit that explains its rules. Built on Vidyut (Arun Prasad, Ambuda).
-
-## Credits
-
-- **Vidyut**, by Arun Prasad and the Ambuda project: the rule engine and much else, as said above.
-- **Anuvṛtti:** *Ashtadhyayi sUtra pAtha with Anuvruttis*, version of 18 February 2024, from the [Aṣṭādhyāyī Simulator](https://sanskrit.uohyd.ac.in/scl/ashtadhyayi_simulator/aRt.html) of the Department of Sanskrit Studies, University of Hyderabad ([samsaadhanii/scl](https://github.com/samsaadhanii/scl), tools developed under the guidance of Amba Kulkarni). Mark-up by Dr. V. Sheeba with the help of the RSVP Shabdabodha students (2006–08); program by Pawan Goyal; checked by Himanshu Ayachit. New here: the sūtra from which each word is carried.
+Bolli Sathyam. 2026. Prakriyā-Dīpikā: Sanskrit words, joined and derived by the rules of Pāṇini.
 
 ## Licence
 
-The code written for this project is MIT, © 2026 Dr. Bolli Sathyam. Vidyut is MIT, © 2022 ambuda.org: its notice in `vendor/vidyut/LICENSE` must stay with every copy. Fonts: SIL Open Font License 1.1 (`web/fonts/`).
-
-**The anuvṛtti is not MIT.** It is under the GNU General Public License, version 2: everything in `data/anuvritti/`, with the licence in `COPYING`. The built page, command line and packages contain it, so as a whole they are passed on under the GPL, version 2. This repository is their complete source.
-
-**The dictionary file is not MIT either.** It is built from the Monier-Williams word list and may be used only non-commercially: see [dictionary/LICENSE.md](dictionary/LICENSE.md).
+MIT, © 2026 Dr. Bolli Sathyam.
