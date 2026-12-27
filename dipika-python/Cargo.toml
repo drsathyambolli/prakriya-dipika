@@ -1,0 +1,17 @@
+[package]
+name = "prakriya-dipika"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "prakriya_dipika"
+crate-type = ["cdylib"]
+
+[dependencies]
+dipika = { path = "../dipika" }
+pyo3 = { version = "0.23", features = ["abi3-py39", "extension-module"] }
+serde_json = "1"
+serde = "1"
+
+[workspace]

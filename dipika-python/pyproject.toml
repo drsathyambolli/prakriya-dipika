@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "prakriya-dipika"
+version = "0.2.0"
+description = "A Sanskrit toolkit that explains its rules. Built on Vidyut (Ambuda)."
+authors = [{ name = "Bolli Sathyam" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.9"

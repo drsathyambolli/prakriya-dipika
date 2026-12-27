@@ -1,0 +1,16 @@
+[package]
+name = "dipika-dictionary"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Builds the dictionary of Prakriya-Dipika. After create_kosha.rs in Vidyut (Arun Prasad, Ambuda; MIT)."
+
+[dependencies]
+csv = "1"
+env_logger = { workspace = true }
+flate2 = "1"
+log = { workspace = true }
+rayon = { workspace = true }
+dipika = { path = "../dipika" }
+vidyut-kosha = { path = "../vendor/vidyut/vidyut-kosha" }
+vidyut-prakriya = { path = "../vendor/vidyut/vidyut-prakriya" }

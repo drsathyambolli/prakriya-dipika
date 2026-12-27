@@ -1,0 +1,25 @@
+name: Test and publish to GitHub Pages
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: true}
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release -p dipika --test all && cargo build --release -p dipika-cli
+  page:
+    needs: core
+    environment: {name: github-pages, url: "${{ steps.deployment.outputs.page_url }}"}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py && node tests/page.js
+      - uses: actions/configure-pages@v5
+      - run: mkdir _site && cp index.html dictionary/dictionary.dipika.gz _site/
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site}
+      - id: deployment
+        uses: actions/deploy-pages@v4

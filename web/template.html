@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prakriyā-Dīpikā</title>
+<meta name="claude:search" content="Prakriyā-Dīpikā is a Sanskrit toolkit that explains its rules. A person derives a word by Pāṇini’s rules, joins words by sandhi with the sūtras, splits a sentence into words, names the metre of a verse, or rewrites text in another script. Looks like a printed grammar. Also known as a prakriyā, Aṣṭādhyāyī, sandhi, chandas or padaccheda tool.">
+<meta name="description" content="A Sanskrit toolkit that explains its rules, by Bolli Sathyam. Built on Vidyut.">
+<!-- Built by build.py from web/, data/ and the engine. Edit those, not this file. Embedded engine: Vidyut, Copyright (c) 2022 ambuda.org, MIT licence (vendor/vidyut/LICENSE). Embedded fonts: Gentium Book Plus, Tiro Devanagari Sanskrit, Noto Serif Telugu, SIL Open Font License 1.1. -->
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+ <h1><span lang="sa">प्रक्रियादीपिका</span> Prakriyā-Dīpikā</h1>
+ <p class="sub">A Sanskrit toolkit that explains its rules</p>
+ <p class="by">Bolli Sathyam, Osmania University. Built on <a href="https://github.com/ambuda-org/vidyut">Vidyut</a> (Ambuda).</p>
+</header>
+<nav aria-label="Tools"><a href="#word">Word</a><a href="#sandhi">Sandhi</a><a href="#sentence">Sentence</a><a href="#metre">Metre</a><a href="#script">Script</a><a href="#about">About</a></nav>
+<div class="tools" id="tools">
+ <label>Script <select id="script"><option value="sa">देवनागरी</option><option value="la">IAST</option><option value="te">తెలుగు</option></select></label>
+ <label>Explanation <select id="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label>
+ <label><input id="short" type="checkbox"> Main steps only</label>
+</div>
+<main>
+<section id="v-word">
+ <form id="ask" class="one"><label for="word">A Sanskrit word, in any Indian script or IAST</label><div class="row"><input id="word" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="गच्छन्ति"><button type="submit">Find</button></div></form>
+ <details id="parts"><summary>Build a form from its parts</summary>
+  <form id="make">
+   <label>Kind<select id="mk"><option value="noun">Noun</option><option value="verb">Verb</option><option value="krt">Kṛdanta</option></select></label>
+   <label class="noun">Stem<input id="ms" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="राम"></label>
+   <label class="noun">Taddhita<select id="mt"></select></label>
+   <label class="verb krt">Root<input id="mr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="गम्"></label>
+   <label class="verb krt">Which root<select id="mw"></select></label>
+   <label class="verb krt">Upasarga<select id="mu"></select></label>
+   <label class="verb krt">Causative<select id="ma"><option value="">no</option><option value="Ric">yes, with ṇic</option></select></label>
+   <label class="verb">Lakāra<select id="ml"></select></label><label class="verb">Prayoga<select id="mp"></select></label>
+   <label class="verb">Person<select id="mo"></select></label>
+   <label class="krt">Suffix<select id="mx"></select></label>
+   <label class="noun krt">Gender<select id="mg"></select></label><label class="noun krt">Case<select id="mc"></select></label>
+   <label>Number<select id="mn"></select></label>
+   <button type="submit">Derive</button>
+  </form></details>
+ <p id="say" class="say" role="status"></p>
+ <div id="found"></div><button id="more" type="button" hidden></button>
+ <div id="out" hidden>
+  <h2 id="form"></h2><p id="src"></p><button id="copy" class="copy" type="button">Copy the derivation</button>
+  <div id="steps"></div>
+  <p class="legend">† A rule that the engine applies silently and this edition adds. A marker sound (it) is <s>struck through</s>.</p>
+  <div id="para" hidden><h2 id="ptitle"></h2><table id="ptable"></table></div>
+ </div>
+</section>
+<section id="v-sandhi" hidden>
+ <form id="join" class="one"><label for="jwords">Two or more words, with spaces. Write ! after a dual that stays apart, as in हरी! एतौ</label><div class="row"><input id="jwords" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="तत् शिवः"><button type="submit">Join</button></div></form>
+ <p id="jsay" class="say" role="status"></p><div id="jout"></div>
+</section>
+<section id="v-sentence" hidden>
+ <div id="dict" class="one"><p>To split a sentence into words, this page needs its dictionary of 12 million forms (15 MB). It stays on your device.</p><button id="dget" class="big" type="button">Open the dictionary</button><p id="dpick" hidden><label>dictionary.dipika.gz <input id="dfile" type="file" accept=".gz"></label></p></div>
+ <form id="sform" class="one" hidden><label for="stext">A sentence or a verse</label><textarea id="stext" rows="3" spellcheck="false" placeholder="धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः ।"></textarea><button type="submit">Split</button></form>
+ <p id="ssay" class="say" role="status"></p><div id="sout"></div>
+</section>
+<section id="v-metre" hidden>
+ <form id="metre" class="one"><label for="mtext">A verse, or a quarter of one</label><textarea id="mtext" rows="3" spellcheck="false" placeholder="वागर्थाविव संपृक्तौ वागर्थप्रतिपत्तये ।"></textarea><button type="submit">Scan</button></form>
+ <p id="msay" class="say" role="status"></p><div id="mout"></div>
+</section>
+<section id="v-script" hidden>
+ <form id="conv" class="one"><label for="ctext">Text in any script</label><textarea id="ctext" rows="4" spellcheck="false" placeholder="धर्मक्षेत्रे कुरुक्षेत्रे"></textarea><div class="row"><label>From <select id="cfrom"></select></label><label>To <select id="cto"></select></label><button type="submit">Write</button></div></form>
+ <p id="csay" class="say" role="status"></p><div id="cout" class="one" hidden><p id="cres"></p><button id="ccopy" class="copy" type="button">Copy the text</button></div>
+</section>
+<section id="v-about" hidden>
+ <h2>Whose work this is</h2>
+ <p>The rule engine, the fixed metres, the scripts and the dictionary format are <a href="https://github.com/ambuda-org/vidyut">Vidyut</a>, by Arun Prasad and the Ambuda project (MIT licence). Its sūtras, vārttikas and Dhātupāṭha come from ashtadhyayi.com.</p>
+ <p>Prakriyā-Dīpikā, by Bolli Sathyam, adds the search from a finished word, the rules marked †, the meanings of __N__ sūtras, the explanations in English and Telugu, sandhi between words with its sūtras, the splitting of sentences and compounds, the anuṣṭubh and near misses in metre, and the page references to Harkare.</p>
+ <h2>How far to trust it</h2>
+ <p>Everything here is made by machine and not checked by hand. Check it before you cite it.</p>
+ <p>For the case of a noun, the rule marked † gives the usual reason, and the sentence may have another. The word search lists what grammar allows, not what the word means in a sentence. A stem marked “if a stem” is not on the short list of known stems.</p>
+ <p>The splitting of a sentence takes the most probable words. A reading can be wrong, most often in case and gender, so the other readings are listed under it.</p>
+ <h2>What it does not cover</h2>
+ <p>The word search does not analyse compounds, desideratives and intensives, two upasargas, or taddhita suffixes other than matup, ini, tva, tal, ṭhak, mayaṭ, tarap and tamap. Sandhi does not know the meaning of a word, so a dual that stays apart has to be marked.</p>
+ <h2>References</h2>
+ <p>Gunde Rao Harkare. 1983. <i>Pratyayakośa</i>. Department of Sanskrit, Osmania University, Hyderabad. Only page numbers are given here. They were read from a scan and need checking against the book.</p>
+ <p>Arun Prasad and contributors. <i>Vidyut</i>. Ambuda. github.com/ambuda-org/vidyut</p>
+ <p>The dictionary takes its stems from the Monier-Williams dictionary (Cologne) through github.com/sanskrit/data, and its frequencies from the Digital Corpus of Sanskrit (Oliver Hellwig) through Vidyut. It is a separate file with its own licence, and it may not be used commercially.</p>
+</section>
+</main>
+<script type="application/json" id="pages">__PAGES__</script>
+<script>__WORDS__</script>
+<script type="text/plain" id="glue">__GLUE__</script>
+<script type="text/plain" id="worker">__WORKER__</script>
+<script type="text/plain" id="wasm">__WASM__</script>
+<script type="text/plain" id="texts">__TEXTS__</script>
+<script>__APP__</script>
+</body>
+</html>
