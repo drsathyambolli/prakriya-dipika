@@ -9,6 +9,9 @@ struct Args {
     /// Print JSON instead of text
     #[arg(long, global = true)]
     json: bool,
+    /// Show the words that each sūtra takes from earlier ones
+    #[arg(long, global = true)]
+    anuvritti: bool,
     /// Explain in Telugu
     #[arg(long, global = true)]
     telugu: bool,
@@ -42,10 +45,11 @@ fn main() {
     let a = Args::parse();
     if let Err(e) = run(&a) { eprintln!("{e}"); std::process::exit(1); }
 }
-fn show(steps: &[Step], telugu: bool) {
+fn show(steps: &[Step], a: &Args) {
     for (i, s) in steps.iter().enumerate() {
         let w: Vec<String> = s.slots.iter().map(|x| x.parts.iter().map(|p| if p.it { format!("[{}]", p.t) } else { p.t.clone() }).collect()).collect();
-        println!("{:>3}. {}  |  {}{} {}  |  {}", i + 1, w.join(" + "), s.s, if s.added { " †" } else { "" }, s.sutra, if telugu { &s.te } else { &s.g });
+        println!("{:>3}. {}  |  {}{} {}  |  {}", i + 1, w.join(" + "), s.s, if s.added { " †" } else { "" }, s.sutra, if a.telugu { &s.te } else { &s.g });
+        if a.anuvritti && !s.carried.is_empty() { println!("       + {}", s.carried.iter().map(|(n, w)| format!("{w} {n}")).collect::<Vec<_>>().join(", ")); }
     }
 }
 fn line(e: &Entry) -> String { [e.lemma.as_str(), &e.artha, &e.what, &e.cell].iter().filter(|x| !x.is_empty()).copied().collect::<Vec<_>>().join(", ") }
@@ -66,12 +70,12 @@ fn run(a: &Args) -> Result<(), String> {
             let r = d.derive(&lisp, &w)?;
             if a.json { print(serde_json::json!(r)); return Ok(()); }
             let n = if w.is_empty() { r.len() } else { 1 };
-            for x in &r[..n] { println!("{}  {lisp}", x.form); show(&x.steps, a.telugu); }
+            for x in &r[..n] { println!("{}  {lisp}", x.form); show(&x.steps, a); }
         }
         Command::Join { words } => {
             let r = Dipika::new().join(&words.join(" "))?;
             if a.json { print(serde_json::json!(r)); return Ok(()); }
-            for (x, y, js) in r { for j in js { println!("{x} + {y} = {}", j.form); show(&j.steps, a.telugu); } }
+            for (x, y, js) in r { for j in js { println!("{x} + {y} = {}", j.form); show(&j.steps, a); } }
         }
         Command::Metre { verse } => {
             let m = metre::scan(&verse.join(" "))?;

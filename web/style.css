@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink);border
 .steps td{vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}.steps tbody tr:first-child td{border-top:0}
 .steps td:first-child,.steps th:first-child{width:46px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}.steps th:nth-child(2){width:25%}.steps th:nth-child(3){width:28%}
 .w{font-size:22px;line-height:1.5}.w s{color:var(--faint)}.no{font-weight:700;font-variant-numeric:tabular-nums}.t{line-height:1.5;overflow-wrap:anywhere}
-.x{display:block}.m{display:block;color:var(--mute);font-size:16px;line-height:1.45}.dag{color:var(--red);font-weight:700}.added .no{font-weight:400}
+.x{display:block}.m{display:block;color:var(--mute);font-size:16px;line-height:1.45}.anu>span{margin-right:10px;overflow-wrap:anywhere}.anu i{font-style:normal;font-size:13px;color:var(--faint);white-space:nowrap}.dag{color:var(--red);font-weight:700}.added .no{font-weight:400}
 .last .w{font-weight:400;font-size:28px;border-bottom:3px solid var(--ink)}
 .legend{margin:8px 0 26px;font-size:16px;color:var(--mute)}
 #ptable th,#ptable td{padding:5px 8px;border-left:1px solid var(--line);border-top:1px solid var(--line)}#ptable tr>:first-child{border-left:0}#ptable thead th{border-top:0}

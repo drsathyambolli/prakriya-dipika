@@ -26,7 +26,7 @@ const why=e=>typeof DecompressionStream==='undefined'?'This browser is too old f
 const form=(id,status,run)=>{ $(id).onsubmit=async e=>{ e.preventDefault(); say(status,'Working…'); try{ say(status,await run()||''); }catch(err){ say(status,why(err)); } }; };
 
 /* Views */
-function view(v){ if(!$('#v-'+v)) v='word'; $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v); $$('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#tools').hidden=v==='script'||v==='about'; ['#lang','#short'].forEach(x=>$(x).closest('label').hidden=!/word|sandhi/.test(v)); }
+function view(v){ if(!$('#v-'+v)) v='word'; $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v); $$('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#tools').hidden=v==='script'||v==='about'; ['#lang','#short','#anu'].forEach(x=>$(x).closest('label').hidden=!/word|sandhi/.test(v)); }
 addEventListener('hashchange',()=>view(location.hash.slice(1))); view(location.hash.slice(1));
 
 /* Steps as a table */
@@ -37,7 +37,7 @@ const shorten=a=>a.map((s,i)=>({...s,n:i+1})).filter((s,i)=>!$('#short').checked
 function steps(all,finish){ const t=el('table','steps'), h=el('tr'), hd=el('thead'), b=el('tbody'); ['No.','Form','Sūtra','Explanation'].forEach(x=>{ const c=el('th','',x); c.scope='col'; h.append(c); }); hd.append(h); t.append(hd,b);
   const rows=shorten(all); rows.forEach((s,k)=>{ const tr=el('tr',(s.added?'added':'')+(finish&&k===rows.length-1?' last':'')), w=el('span','w');
     s.slots.forEach((x,n)=>{ if(n) w.append(' + '); x.parts.forEach(q=>w.append(skt(el(q.it?'s':'span'),q.t))); });
-    const c=el('td'), d=el('td'), e=el('td'); c.append(w); d.append(el('span','no',title(s.s))); if(s.added) d.append(el('span','dag',' †')); if(s.sutra) d.append(' ',sk(s.sutra,'t'));
+    const c=el('td'), d=el('td'), e=el('td'); c.append(w); d.append(el('span','no',title(s.s))); if(s.added) d.append(el('span','dag',' †')); if(s.sutra) d.append(' ',sk(s.sutra,'t')); if(s.carried.length&&$('#anu').checked){ const m=el('span','m anu'); s.carried.forEach(([n,w])=>{ const q=el('span'); q.append(sk(w)); if(n) q.append(el('i','',' '+n)); m.append(q,' '); }); d.append(m); }
     const x=el('span','x',(te()?s.te:s.g).replace(/^Heading: w/,'W')); if(te()) x.lang='te'; e.append(x); if(s.meaning) e.append(el('span','m',s.added&&!te()?s.meaning.split(':')[0]:s.meaning));
     s.adds.forEach(q=>{ if(P[q]){ const m=el('span','m'); m.append(sk(q),`: Harkare, Pratyayakośa, p. ${P[q]}`); e.append(m); } }); tr.append(el('td','',s.n),c,d,e); b.append(tr); });
   return t; }
@@ -146,5 +146,5 @@ const wake=()=>{ if(location.hash==='#script') names().catch(e=>say('#csay',why(
 form('#conv','#csay',async()=>{ await names(); const [t,f]=await ask('convert',$('#ctext').value,$('#cfrom').value,$('#cto').value); $('#cres').textContent=t; $('#cout').hidden=false; return $('#cfrom').value?'':`Read as ${f}.`; });
 $('#ccopy').onclick=()=>copy($('#ccopy'),$('#cres').textContent);
 
-$('#script').onchange=()=>{ if(now){ draw(); table(); } list(); drawJoin(); drawSplit(); drawMetre(); }; $('#lang').onchange=$('#short').onchange=()=>{ if(now) draw(); drawJoin(); };
+$('#script').onchange=()=>{ if(now){ draw(); table(); } list(); drawJoin(); drawSplit(); drawMetre(); }; $('#lang').onchange=$('#short').onchange=$('#anu').onchange=()=>{ if(now) draw(); drawJoin(); };
 })();

@@ -21,6 +21,8 @@ pub struct Step {
     /// The text of the rule in Devanagari; empty if it is not on record.
     pub sutra: String,
     pub slots: Vec<Slot>,
+    /// The words that the rule takes from earlier rules (anuvṛtti), each group with the number of its sūtra.
+    pub carried: Vec<(String, String)>,
     /// What happens, in English and in Telugu.
     pub g: String,
     pub te: String,
@@ -49,6 +51,11 @@ fn table(s: &'static str) -> HashMap<&'static str, String> {
 }
 fn sutra(id: &str) -> String {
     match id.split_once(' ') { Some(("varttika", c)) => VARTTIKAS.get(c), Some(_) => None, None => SUTRAS.get(id) }.cloned().unwrap_or_default()
+}
+static CARRIED: LazyLock<HashMap<&str, &str>> = LazyLock::new(|| include_str!("../../data/anuvritti.tsv").lines().skip(1).filter_map(|l| l.split_once('\t')).collect());
+/// The number is empty where the origin could not be traced.
+fn carried(id: &str) -> Vec<(String, String)> {
+    CARRIED.get(id).map_or(vec![], |s| s.split("; ").filter_map(|x| x.split_once(' ')).map(|(n, w)| (n.replace('?', ""), w.to_string())).collect())
 }
 fn meaning(id: &str) -> String {
     let Some((t, m)) = MEANINGS.get(id) else { return String::new() };
@@ -142,7 +149,7 @@ pub(crate) fn explain(raw: &[Raw], before: &[RawTerm]) -> Vec<Step> {
         if ash && code == "8.4.68" { g = only("The word is complete.", "పదం పూర్తయింది."); }
         if g.is_empty() { g = only("The rule applies, but the form does not change.", "సూత్రం వర్తిస్తుంది, కానీ రూపం మారదు."); }
         out.push(Step {
-            sutra: sutra(&id), meaning: meaning(&id), s: id, slots,
+            sutra: sutra(&id), carried: carried(&id), meaning: meaning(&id), s: id, slots,
             g: g.iter().map(|x| x.0.as_str()).collect::<Vec<_>>().join(" "), te: g.iter().map(|x| x.1.as_str()).collect::<Vec<_>>().join(" "),
             names: !changed && !prev.is_empty(),
             adds: if terms.len() > prev.len() { terms.iter().filter(|t| is_new(t)).map(|t| deva(&t.text).replace('ँ', "")).collect() } else { Vec::new() },
@@ -186,7 +193,7 @@ fn complete(mut out: Vec<Step>, e: &Sexp) -> Vec<Step> {
     let had: HashSet<String> = out.iter().map(|s| s.s.clone()).collect();
     let put = |out: &mut Vec<Step>, i: usize, rows: Vec<Silent>| {
         let slots = out[i.saturating_sub(1)].slots.clone();
-        let new = rows.into_iter().map(|(s, g, te)| Step { s: s.into(), sutra: sutra(s), slots: slots.clone(), g: g.into(), te: te.into(), meaning: meaning(s), names: true, adds: vec![], added: true });
+        let new = rows.into_iter().map(|(s, g, te)| Step { s: s.into(), sutra: sutra(s), carried: carried(s), slots: slots.clone(), g: g.into(), te: te.into(), meaning: meaning(s), names: true, adds: vec![], added: true });
         out.splice(i..i, new);
     };
     let need = |l: Vec<Silent>| l.into_iter().filter(|x| !had.contains(x.0)).collect::<Vec<_>>();

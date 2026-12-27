@@ -43,6 +43,7 @@ for step in &d.derive("(sup (:prAtipadika rAma) puM tftIyA eka)", "")?[0].steps 
 ## Limits
 
 - Everything is made by machine and not checked by hand. The sūtra meanings, the Telugu wording and the page numbers of Harkare's *Pratyayakośa* also need a scholar's review.
+- The anuvṛtti (`data/anuvritti.tsv`) comes from a digital text of the Aṣṭādhyāyī whose source is still to be named. The sūtra that each word comes from was traced by machine; about 40 words could not be traced.
 - The rule marked † for a case gives the usual reason. The sentence may have another.
 - The splitter takes the most probable words. It has not been measured on a tagged corpus. Its commonest mistakes are in case and gender (ते, जगतः), so other readings are listed.
 - The word search does not analyse compounds, desideratives, intensives or two upasargas. **Sentence** splits compounds.

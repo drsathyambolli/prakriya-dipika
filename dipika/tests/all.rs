@@ -89,3 +89,14 @@ fn sentences() {
     assert!(l.lookup("रामेण").unwrap().iter().any(|e| e.lemma == "राम"));
     assert!(Lexicon::from_bytes(b"nonsense").is_err());
 }
+
+#[test]
+fn anuvritti() {
+    let d = Dipika::new();
+    let s = d.derive("(sup (:prAtipadika rAma) puM praTamA dvi)", "").unwrap()[0].steps.clone();
+    let of = |n: &str| s.iter().find(|x| x.s == n).unwrap().carried.clone();
+    let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
+    assert!(of("6.1.88").contains(&pair("6.1.84", "एकः पूर्वपरयोः")) && of("6.1.104").contains(&pair("6.1.102", "पूर्वसवर्णः")));
+    let r = d.derive("(sup (:prAtipadika rAma) puM praTamA eka)", "").unwrap()[0].steps.clone();
+    assert!(r.iter().find(|x| x.s == "8.2.66").unwrap().carried.contains(&pair("8.1.16", "पदस्य")));
+}
