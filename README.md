@@ -6,7 +6,7 @@ One Rust core, used from a web page, the command line, Python and Rust. Text goe
 
 | Tool | What it does | Compared with Vidyut |
 |---|---|---|
-| **Word** | Finds how a finished word is made, and derives it rule by rule with its paradigm | Vidyut derives a word from its parts. New: the search from the word, the silent rules (†), meanings of 279 sūtras, explanations in English and Telugu |
+| **Word** | Finds how a finished word is made, and derives it rule by rule with its paradigm | Vidyut derives a word from its parts. New: the search from the word, the silent rules (†), meanings of 279 sūtras, explanations in English and Telugu, and the anuvṛtti of each sūtra with its origin |
 | **Sandhi** | Joins words and shows each sūtra | `vidyut-sandhi` gives results without rules. New: rules and explanations for every join, 1.1.11 and 6.1.132 |
 | **Sentence** | Splits a sentence into words and compounds into members, with a reading for each | `vidyut-cheda` does not split compounds. New: the splitter, which does, and the sandhi between the words found |
 | **Metre** | Names the metre, with weights, gaṇas and mātrās | `vidyut-chandas` has the fixed and mātrā metres. New: anuṣṭubh with its vipulās, and the nearest metre with the syllables that differ |
@@ -43,7 +43,7 @@ for step in &d.derive("(sup (:prAtipadika rAma) puM tftIyA eka)", "")?[0].steps 
 ## Limits
 
 - Everything is made by machine and not checked by hand. The sūtra meanings, the Telugu wording and the page numbers of Harkare's *Pratyayakośa* also need a scholar's review.
-- The anuvṛtti (`data/anuvritti.tsv`) comes from a digital text of the Aṣṭādhyāyī whose source is still to be named. The sūtra that each word comes from was traced by machine; about 40 words could not be traced.
+- The anuvṛtti (`data/anuvritti.tsv`) comes from a digital text of the Aṣṭādhyāyī supplied by Dr. Bolli Sathyam. The sūtra that each word comes from was traced by machine; about 40 words could not be traced.
 - The rule marked † for a case gives the usual reason. The sentence may have another.
 - The splitter takes the most probable words. It has not been measured on a tagged corpus. Its commonest mistakes are in case and gender (ते, जगतः), so other readings are listed.
 - The word search does not analyse compounds, desideratives, intensives or two upasargas. **Sentence** splits compounds.
