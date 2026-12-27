@@ -23,10 +23,10 @@ Add `--telugu` for Telugu explanations or `--json` for data. In a program: `cons
 ## What it covers
 
 - **Nouns:** stems in a, ā, i, ī, u, ū, ṛ, an, in, as, is, us, at, vat, mat, c, t and d, the common pronouns, yuṣmad and asmad.
-- **Verbs:** 120 roots and most of their causatives, with laṭ, laṅ, loṭ, vidhiliṅ and lṛṭ, active and passive, with one upasarga.
+- **Verbs:** 266 roots and most of their causatives, with laṭ, laṅ, loṭ, vidhiliṅ and lṛṭ, active and passive, with one upasarga.
 - **Kṛdantas:** kta, ktavatu, tavya, anīyar, tṛc, ṇvul, lyuṭ, ghañ, tumun, ktvā and lyap.
 
-It applies 314 sūtras.
+It applies 323 sūtras. The roots added in this version were compared with the Dhātupāṭha printed with the Siddhāntakaumudī (Nirnaya Sagar Press, 1904), where the scanned text was readable.
 
 ## What it does not cover
 
