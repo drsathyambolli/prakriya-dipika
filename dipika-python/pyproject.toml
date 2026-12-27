@@ -7,6 +7,6 @@ name = "prakriya-dipika"
 version = "0.2.0"
 description = "A Sanskrit toolkit that explains its rules. Built on Vidyut (Ambuda)."
 authors = [{ name = "Bolli Sathyam" }]
-license = { text = "MIT" }
+license = { text = "MIT AND GPL-2.0-only" }
 readme = "README.md"
 requires-python = ">=3.9"

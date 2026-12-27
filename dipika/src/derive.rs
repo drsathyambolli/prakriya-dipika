@@ -52,7 +52,7 @@ fn table(s: &'static str) -> HashMap<&'static str, String> {
 fn sutra(id: &str) -> String {
     match id.split_once(' ') { Some(("varttika", c)) => VARTTIKAS.get(c), Some(_) => None, None => SUTRAS.get(id) }.cloned().unwrap_or_default()
 }
-static CARRIED: LazyLock<HashMap<&str, &str>> = LazyLock::new(|| include_str!("../../data/anuvritti.tsv").lines().skip(1).filter_map(|l| l.split_once('\t')).collect());
+static CARRIED: LazyLock<HashMap<&str, &str>> = LazyLock::new(|| include_str!("../../data/anuvritti/anuvritti.tsv").lines().skip(1).filter_map(|l| l.split_once('\t')).collect());
 /// The number is empty where the origin could not be traced.
 fn carried(id: &str) -> Vec<(String, String)> {
     CARRIED.get(id).map_or(vec![], |s| s.split("; ").filter_map(|x| x.split_once(' ')).map(|(n, w)| (n.replace('?', ""), w.to_string())).collect())

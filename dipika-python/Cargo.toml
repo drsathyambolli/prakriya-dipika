@@ -2,7 +2,7 @@
 name = "prakriya-dipika"
 version = "0.2.0"
 edition = "2021"
-license = "MIT"
+license = "MIT AND GPL-2.0-only"
 
 [lib]
 name = "prakriya_dipika"

@@ -2,7 +2,7 @@
 name = "dipika-dictionary"
 version = "0.2.0"
 edition = "2021"
-license = "MIT"
+license = "MIT AND GPL-2.0-only"
 description = "Builds the dictionary of Prakriya-Dipika. After create_kosha.rs in Vidyut (Arun Prasad, Ambuda; MIT)."
 
 [dependencies]

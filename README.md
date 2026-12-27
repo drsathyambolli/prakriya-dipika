@@ -43,7 +43,7 @@ for step in &d.derive("(sup (:prAtipadika rAma) puM tftIyA eka)", "")?[0].steps 
 ## Limits
 
 - Everything is made by machine and not checked by hand. The sūtra meanings, the Telugu wording and the page numbers of Harkare's *Pratyayakośa* also need a scholar's review.
-- The anuvṛtti (`data/anuvritti.tsv`) comes from a digital text of the Aṣṭādhyāyī supplied by Dr. Bolli Sathyam. The sūtra that each word comes from was traced by machine; about 40 words could not be traced.
+- The anuvṛtti (`data/anuvritti/`) is that of the University of Hyderabad (see Credits), errors included. The sūtra that each word comes from was traced here by machine; fewer than 1 word in 300 could not be traced.
 - The rule marked † for a case gives the usual reason. The sentence may have another.
 - The splitter takes the most probable words. It has not been measured on a tagged corpus. Its commonest mistakes are in case and gender (ते, जगतः), so other readings are listed.
 - The word search does not analyse compounds, desideratives, intensives or two upasargas. **Sentence** splits compounds.
@@ -70,8 +70,15 @@ To rebuild the dictionary, see [dictionary/LICENSE.md](dictionary/LICENSE.md).
 
 Bolli Sathyam. 2026. Prakriyā-Dīpikā: A Sanskrit toolkit that explains its rules. Built on Vidyut (Arun Prasad, Ambuda).
 
+## Credits
+
+- **Vidyut**, by Arun Prasad and the Ambuda project: the rule engine and much else, as said above.
+- **Anuvṛtti:** *Ashtadhyayi sUtra pAtha with Anuvruttis*, version of 18 February 2024, from the [Aṣṭādhyāyī Simulator](https://sanskrit.uohyd.ac.in/scl/ashtadhyayi_simulator/aRt.html) of the Department of Sanskrit Studies, University of Hyderabad ([samsaadhanii/scl](https://github.com/samsaadhanii/scl), tools developed under the guidance of Amba Kulkarni). Mark-up by Dr. V. Sheeba with the help of the RSVP Shabdabodha students (2006–08); program by Pawan Goyal; checked by Himanshu Ayachit. New here: the sūtra from which each word is carried.
+
 ## Licence
 
-The code is MIT, © 2026 Dr. Bolli Sathyam. Vidyut is MIT, © 2022 ambuda.org: its notice in `vendor/vidyut/LICENSE` must stay with every copy. Fonts: SIL Open Font License 1.1 (`web/fonts/`).
+The code written for this project is MIT, © 2026 Dr. Bolli Sathyam. Vidyut is MIT, © 2022 ambuda.org: its notice in `vendor/vidyut/LICENSE` must stay with every copy. Fonts: SIL Open Font License 1.1 (`web/fonts/`).
 
-**The dictionary file is not MIT.** It is built from the Monier-Williams word list and may be used only non-commercially: see [dictionary/LICENSE.md](dictionary/LICENSE.md).
+**The anuvṛtti is not MIT.** It is under the GNU General Public License, version 2: everything in `data/anuvritti/`, with the licence in `COPYING`. The built page, command line and packages contain it, so as a whole they are passed on under the GPL, version 2. This repository is their complete source.
+
+**The dictionary file is not MIT either.** It is built from the Monier-Williams word list and may be used only non-commercially: see [dictionary/LICENSE.md](dictionary/LICENSE.md).
