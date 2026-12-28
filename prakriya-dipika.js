@@ -295,17 +295,18 @@ const api={join,internal,under}; if(node) module.exports=api; else root.PDSandhi
 const node=typeof require!=='undefined'&&typeof module!=='undefined', T=node?require('./text.js'):root.PDText, K=node?require('./core.js'):root.PDCore, N=node?require('./noun.js'):root.PDNoun, S=node?require('./sandhi.js'):root.PDSandhi;
 const {isV,isC}=T, LONG={a:'A',i:'I',u:'U',f:'F'}, GUNA={i:'e',I:'e',u:'o',U:'o',f:'ar',F:'ar'}, VRD={a:'A',i:'E',I:'E',u:'O',U:'O',f:'Ar',F:'Ar'}, YAN={i:'y',I:'y',u:'v',U:'v',f:'r',F:'r'}, AY={e:'ay',o:'av',E:'Ay',O:'Av'};
 const cut=(s,n=1)=>s.slice(0,-n), last=s=>s[s.length-1], light=r=>/[aiuf][^aAiIuUfFeEoO]$/.test(r);
-const LA={law:['3.2.123','l[a~][w]','laṭ, present'],laN:['3.2.111','l[a~][N]','laṅ, imperfect'],low:['3.3.162','l[o~][w]','loṭ, imperative'],liN:['3.3.161','l[i~][N]','vidhiliṅ, optative'],luw:['3.3.15','l[u~][w]','luṭ, periphrastic future'],lfw:['3.3.13','l[f~][w]','lṛṭ, future'],lfN:['3.3.139','l[f~][N]','lṛṅ, conditional']};
+const LA={law:['3.2.123','l[a~][w]','laṭ, present'],laN:['3.2.111','l[a~][N]','laṅ, imperfect'],low:['3.3.162','l[o~][w]','loṭ, imperative'],liN:['3.3.161','l[i~][N]','vidhiliṅ, optative'],luw:['3.3.15','l[u~][w]','luṭ, periphrastic future'],lfw:['3.3.13','l[f~][w]','lṛṭ, future'],lfN:['3.3.139','l[f~][N]','lṛṅ, conditional'],liw:['3.2.115','l[i~][w]','liṭ, perfect'],luN:['3.2.110','l[u~][N]','luṅ, aorist'],ASI:['3.3.173','l[i~][N]','āśīrliṅ, benedictive']};
 const TIN={P:['ti[p]','tas','Ji','si[p]','Tas','Ta','mi[p]','vas','mas'],A:['ta','AtAm','Ja','TAs','ATAm','Dvam','i[w]','vahi','mahi[N]']};
 const PER=[['1.4.108','Neither ‘you’ nor ‘I’ is the subject, so the third person is used.','యుష్మద్, అస్మద్ కర్తలు కాదు, కాబట్టి ప్రథమ పురుష.'],['1.4.105','The subject is ‘you’, so the second person is used.','యుష్మద్ ఉపపదం కాబట్టి మధ్యమ పురుష.'],['1.4.107','The subject is ‘I’, so the first person is used.','అస్మద్ ఉపపదం కాబట్టి ఉత్తమ పురుష.']];
 const NUM=[['1.4.22','One is meant, so the singular is used.','ఒకటి కాబట్టి ఏకవచనం.'],['1.4.22','Two are meant, so the dual is used.','రెండు కాబట్టి ద్వివచనం.'],['1.4.21','Many are meant, so the plural is used.','అనేకం కాబట్టి బహువచనం.']];
 const SIT={gam:['7.3.77','gaC'],yam:['7.3.77','yaC'],iz:['7.3.77','iC'],pA:['7.3.78','piba'],sTA:['7.3.78','tizWa'],GrA:['7.3.78','jiGra'],DmA:['7.3.78','Dama'],dfS:['7.3.78','paSya'],sad:['7.3.78','sIda'],jan:['7.3.79','jA'],jYA:['7.3.79','jA']};
-const SAMP={vad:'ud',vas:'us',yaj:'ij',vah:'uh',vac:'uc',svap:'sup',grah:'gfh',praC:'pfC',vap:'up'}, ADANTA=['kaT','gaR','rac','sUc','spfh','mfg','kal'], MUC=['muc','sic','lip','lup','vid'];
+const SAMP={vad:'ud',vas:'us',yaj:'ij',vah:'uh',vac:'uc',svap:'sup',grah:'gfh',praC:'pfC',vap:'up'}, ADANTA=['kaT','gaR','rac','sUc','spfh','mfg','kal','gavez','pAr','tIr','sUtr','citr','miSr','Cidr','daRq','arT','aNk'], MUC=['muc','sic','lip','lup','vid'];
 const SAM8=['Sam','Bram','Sram','dam','tam','klam','mad'];
 const FUT=['luw','lfw','lfN'], SLU={dA:['dadA','dad'],DA:['daDA','daD']};
 const has=(R,p)=>R.p==='U'||R.p===p;
 // Which lakāras this engine makes for a root: the present group is left out for some classes
-const lakaras=(R,pr)=>Object.keys(LA).filter(l=>!(R.r==='as'&&FUT.includes(l))&&(FUT.includes(l)?pr!=='karmaRi':(!R.x||pr==='karmaRi'||R.r==='as')&&!(R.r==='as'&&pr==='karmaRi')));
+const NEW=['liw','luN','ASI'];
+const lakaras=(R,pr)=>Object.keys(LA).filter(l=>!(R.r==='as'&&(FUT.includes(l)||NEW.includes(l)))&&(NEW.includes(l)?!(l==='ASI'&&pr==='karmaRi'):(FUT.includes(l)?pr!=='karmaRi':(!R.x||pr==='karmaRi'||R.r==='as')&&!(R.r==='as'&&pr==='karmaRi'))));
 
 function tools(d,R){ const t={S:(...a)=>d.step(...a), root:0,
   get r(){ return d.T[t.root]; }, get e(){ return d.T[d.T.length-1]; }, get v(){ return d.T[t.root+1]; },
@@ -325,12 +326,13 @@ function tools(d,R){ const t={S:(...a)=>d.step(...a), root:0,
     if(/[zQ]$/.test(a)&&b[0]==='s') p('8.2.41',cut(a)+'k',b);
     if(/[GQDB]$/.test(a)&&/^[tT]/.test(b)) p('8.2.40',a,'D'+b.slice(1));
     if(/z$/.test(a)&&/^[tT]/.test(b)) p('8.4.41',a,({t:'w',T:'W'})[b[0]]+b.slice(1)); if(/Q$/.test(a)&&b[0]==='D') p('8.4.41',a,'Q'+b.slice(1));
-    if(/Q$/.test(a)&&b[0]==='Q'){ p('8.3.13',cut(a),b); if(/a$/.test(a)) p('6.3.112',cut(a)+'o',b); else if(LONG[last(a)]) p('6.3.111',cut(a)+LONG[last(a)],b); }
+    if(/Q$/.test(a)&&b[0]==='Q'){ p('8.3.13',cut(a),b); if(/[aA]$/.test(a)&&R.r==='vah') p('6.3.112',cut(a)+'o',b); else if(LONG[last(a)]) p('6.3.111',cut(a)+LONG[last(a)],b); }
+    if(/z$/.test(a)&&b[0]==='D') p('8.4.41',a,'Q'+b.slice(1)); if(/z$/.test(a)&&b[0]==='Q') p('8.4.53',cut(a)+'q',b); if(/[kpt]$/.test(a)&&b[0]==='D') p('8.4.53',cut(a)+({k:'g',p:'b',t:'d'})[last(a)],b);
     if(/[GDB]$/.test(a)&&b[0]==='D') p('8.4.53',cut(a)+({G:'g',D:'d',B:'b'})[last(a)],b);
     if(/[gGjdDbB]$/.test(a)&&/^[tTs]/.test(b)) p('8.4.55',cut(a)+({g:'k',G:'k',d:'t',D:'t',b:'p',B:'p'})[last(a)],b);
     ret(); },
   // s of a suffix after k, r or a vowel other than a
-  shatva:()=>{ const q=[...d.T]; for(let i=1;i<q.length;i++) if(/^s[aAiIuUeEoOytvm]/.test(q[i])&&/[iIuUfFeEoOkr]$/.test(q[i-1])&&q[i-1]!==''){ q[i]='z'+q[i].slice(1); d.step('8.3.59',[...q]); } const j=q.findIndex((x,i)=>i&&/^[iI]s[aAiIuUy]/.test(x)); if(j>0){ q[j]=q[j].replace('s','z'); d.step('8.3.59',q); } },
+  shatva:()=>{ const q=[...d.T]; for(let i=1;i<q.length;i++) if(/^s[aAiIuUeEoOytvm]/.test(q[i])&&/[iIuUfFeEoOkr]$/.test(q[i-1])&&q[i-1]!==''){ q[i]='z'+q[i].slice(1); d.step('8.3.59',[...q]); } const j=q.findIndex((x,i)=>i&&/^[iI]s[aAiIuUeyvm]/.test(x)); if(j>0){ q[j]=q[j].replace('s','z'); d.step('8.3.59',q); } },
   it:(s,x)=>t.setV(s||'7.2.35',(x||'i')+t.v) };
   function ret(){ t.shatva(); } return t; }
 const natva=(d,from)=>{ const s=d.T.join(''), m=s.slice(0).match(/^(.*[rfFz])([aAiIuUfFeEoOkKgGNpPbBmyvhM]*)n(?=[aAiIuUfFeEoOnmyv])/); if(!m) return; const p=m[1].length+m[2].length; if(p<from) return; let i=0,c=0; const q=[...d.T]; while(c+q[i].length<=p){ c+=q[i].length; i++; } q[i]=q[i].slice(0,p-c)+'R'+q[i].slice(p-c+1); d.step(m[2]?'8.4.2':'8.4.1',q); };
@@ -346,11 +348,13 @@ const turns=(R,up)=>!R.caus&&up&&TURN[R.r]&&TURN[R.r][1].includes(up)?TURN[R.r][
 // Joins an upasarga before a finished word
 function prefix(d,up,R){ if(!up) return; const w=d.T.join(''); d.step('1.4.59',[up,w],{g:`${T.iast(up)} is added before the verb as an upasarga.`,te:`${T.telugu(up)} అనే ఉపసర్గ ధాతువు ముందు చేరుతుంది.`}); S.internal(d,up,w,R); }
 
-function verb(d,R,la,pr,pu,n,pa,up){ const t=tools(d,R), k=pu*3+n, pas=pr==='karmaRi', turn=turns(R,up), A=pas||pa==='A'||!!turn, L=LA[la]; begin(d,R); const own=R; if(R.g===10){ causal(d,t,R); R={...R,r:d.T[0]}; }
+function verb(d,R,la,pr,pu,n,pa,up){ const t=tools(d,R), k=pu*3+n, pas=pr==='karmaRi', turn=turns(R,up), dy=la==='luN'&&!pas&&!R.caus&&DYUT.includes(R.r)&&d.may('1.3.91'), A=!dy&&(pas||pa==='A'||!!turn), L=LA[la]; begin(d,R); const own=R; if(R.g===10){ causal(d,t,R); R={...R,r:d.T[0]}; }
   d.affix(L[0],1,L[1],['1.3.2','1.3.3']); d.step('3.4.69',null,{g:`The l expresses the ${pas?'object':'agent'}.`,te:pas?'లకారం కర్మను చెబుతుంది.':'లకారం కర్తను చెబుతుంది.'}); d.step(PER[pu][0],null,{g:PER[pu][1],te:PER[pu][2]}); d.step(NUM[n][0],null,{g:NUM[n][1],te:NUM[n][2]});
-  d.step(pas?'1.3.13':turn?turn:A?(R.caus?'1.3.74':R.p==='U'?'1.3.72':'1.3.12'):'1.3.78',null,{g:`The ending is ${A?'ātmanepada':'parasmaipada'}.`,te:A?'ప్రత్యయం ఆత్మనేపదం.':'ప్రత్యయం పరస్మైపదం.'});
+  d.step(dy?'1.3.91':pas?'1.3.13':turn?turn:A?(R.caus?'1.3.74':R.p==='U'?'1.3.72':'1.3.12'):'1.3.78',null,{g:`The ending is ${A?'ātmanepada':'parasmaipada'}.`,te:A?'ప్రత్యయం ఆత్మనేపదం.':'ప్రత్యయం పరస్మైపదం.'});
   const raw=TIN[A?'A':'P'][k]; d.set('3.4.78',1,K.plain(raw)); if(raw.includes('[')){ d.set('1.3.3',1,raw); d.set('1.3.9',1,K.bare(raw)); }
-  const pit=!A&&n===0, fut=FUT.includes(la), past=la==='laN'||la==='lfN'; 
+  const pit=!A&&n===0, fut=FUT.includes(la), past=la==='laN'||la==='lfN'||la==='luN'; 
+  if(NEW.includes(la)){ let th=false; if(la==='liw') perfect(d,t,R,own,A,pas,k); else if(la==='ASI') bless(d,t,R,A,k,own); else { th=aorist(d,t,R,own,A,pas,k); if(th===true) thematic(); aug(); }
+    natva(d,d.T.slice(0,-1).join('').length-1); d.step('1.4.14',null,{g:'What ends in a sup or tiṅ suffix is a pada.',te:'సుప్ లేదా తిఙ్ చివర ఉన్నది పదం.'}); prefix(d,up,own); return visarga(d); }
   if(!fut) d.step('3.4.113',null,{name:[d.T[1],'sārvadhātuka','సార్వధాతుక']});
   // The sign between root and ending
   let them=true;
@@ -374,10 +378,11 @@ function verb(d,R,la,pr,pu,n,pa,up){ const t=tools(d,R), k=pu*3+n, pas=pr==='kar
   if(la==='luw') return luT(); if(fut) future(d,t,R); else if(pas) passive(d,t,R); else if(them) present(d,t,R); else athematic();
   if(them) thematic();
   t.shatva();
-  aug(); function aug(){ if(past){ const x=d.T[0]; if(R.r==='i'&&x[0]==='y') d.step('6.4.72',['A'+x,...d.T.slice(1)]); else if(isV(x[0])){ d.step('6.4.72',['A',...d.T]); const y=({a:'A',A:'A',i:'E',I:'E',u:'O',U:'O',e:'E',f:'Ar'})[x[0]]+x.slice(1); d.step(R.r==='as'&&x[0]==='A'?'6.1.101':'6.1.90',[y,...d.T.slice(2)]); } else { d.step('6.4.71',['a',...d.T]); if(/^C/.test(x)){ d.step('6.1.73',['at',...d.T.slice(1)]); d.step('8.4.40',['ac',...d.T.slice(1)]); } } } }
+  aug();
   natva(d,(d.T[0]==='a'&&past?1:0)+own.r.length-1);
   d.step('1.4.14',null,{g:'What ends in a sup or tiṅ suffix is a pada.',te:'సుప్ లేదా తిఙ్ చివర ఉన్నది పదం.'}); prefix(d,up,own); visarga(d);
 
+  function aug(){ if(past){ const x=d.T[0]; if(R.r==='i'&&x[0]==='y') d.step('6.4.72',['A'+x,...d.T.slice(1)]); else if(isV(x[0])){ d.step('6.4.72',['A',...d.T]); const y=({a:'A',A:'A',i:'E',I:'E',u:'O',U:'O',e:'E',f:'Ar'})[x[0]]+x.slice(1); d.step(R.r==='as'&&x[0]==='A'?'6.1.101':'6.1.90',[y,...d.T.slice(2)]); } else { d.step('6.4.71',['a',...d.T]); if(/^C/.test(x)){ d.step('6.1.73',['at',...d.T.slice(1)]); d.step('8.4.40',['ac',...d.T.slice(1)]); } } } }
   // The stem ends in a: it meets the ending
   function thematic(){ const c=t=>last(t), i=d.T.length-2; let s=d.T[i], e=t.e; const w=(q,x,y)=>{ const z=[...d.T]; z[i]=x; z[i+1]=y; d.step(q,z); s=x; e=y; };
     if(la==='low'&&k===3&&!A) return w('6.4.105',s,'');
@@ -425,6 +430,116 @@ function passive(d,t,R){ const r=R.r; if(R.g!==10) dropN(t,R); if(R.g===10){ t.s
 function iT(d,t,R,kit){ if(R.g===10) return t.it(); if(R.r==='gam'&&t.v[0]==='s') return t.it('7.2.58'); if(/f$/.test(R.r)&&t.v[0]==='s') return t.it('7.2.70'); if(['iz','luB'].includes(R.r)&&t.v[0]==='t') { if(d.may('7.2.48')) return t.it('7.2.48'); return no(); } if(R.r==='grah'){ t.it(); return t.setV('7.2.37','I'+t.v.slice(1)); } if(R.it==='a') return no(); return t.it(); function no(){ d.step(isV(last(R.r))||1?'7.2.10':'',null,{g:'The root does not let i come before this suffix.',te:'ఈ ధాతువు తర్వాత ఇట్ రాదు.'}); } }
 function strongJoin(d,t,R){ if(R.am&&!isV(t.v[0])){ t.setR('6.1.58',R.r.replace('f','fa')); t.setR('6.1.77',R.r.replace('f','ra')); } else t.guna(); if(/^i/.test(t.v)&&/[eo]$/.test(t.r)) t.setR('6.1.78',cut(t.r)+AY[last(t.r)]); t.meet(); }
 function future(d,t,R){ if(/E$/.test(R.r)) t.setR('6.1.45',cut(R.r)+'A'); iT(d,t,R); strongJoin(d,t,R); }
+
+/* liṭ, luṅ and āśīrliṅ */
+const SH=['snA','sad','svad','sev','sic','su','siD','svap','smi'], KRADI=['kf','sf','Bf','dru','sru','Sru'], GHU=['dA','DA'];
+const MARK_F=['krIq','sev','lok','loc','bAD','SlAG','yAc','kAS','rAj','vep','KAd','Kel','cezw'], SHORT2=['BAz','dIp','jIv','mIl','pIq'];
+const PUS=['puz','Suz','tuz','duz','kruD','kzuD','SuD','siD','Sam','dam','tam','Sram','Bram','klam','mad','kup','lup','luB','gfD','tfz','hfz'], LDIT=['gam','sad','Sak','Ap','muc','lup','pat'], DYUT=['dyut','ruc','SuB','kzuB','sraMs','DvaMs','BraMS','vft','vfD'], IRIT=['Cid','Bid','ruD','yuj','dfS'], KSA=['diS','viS','kruS','Sliz','ruh'];
+const heavy=r=>/^[iIuUfFeEoO]/.test(r)&&(/^[IUFeEoO]/.test(r)||/^.[^aAiIuUfFeEoO]{2}/.test(r)), VC='aAiIuUfFeEoO';
+const long1=x=>LONG[x]||x, shortV={A:'a',I:'i',U:'u',F:'f',e:'i',E:'i',o:'u',O:'u'};
+// The reduplicated syllable. x is the root as it is doubled; w writes a step
+function double(x,w,rest,o={}){ let m=x.match(/^([^aAiIuUfFeEoO]*)([aAiIuUfFeEoO])(.*)$/), [,c,v]=m, h=x; const s=(q,y)=>{ if(y!==h){ h=y; w(q,h+rest); } };
+  w(o.s||'6.1.8',x+rest); const c1=/^[Szs][kKwWtTpP]/.test(c)?c[1]:c[0]||''; if(shortV[v]){ s('7.4.59',c+shortV[v]+m[3]); v=shortV[v]; } if(v==='f'){ s('7.4.66',c+'ar'+m[3]); v='a'; } s(c1!==c[0]&&c1?'7.4.61':'7.4.60',c1+v);
+  const k={k:'c',K:'C',g:'j',G:'J',h:'J'}[c1]; if(k) s('7.4.62',k+v); const y={C:'c',J:'j',W:'w',Q:'q',T:'t',D:'d',P:'p',B:'b'}[h[0]]; if(y) s('8.4.54',y+h.slice(1)); return h; }
+function lit(d,R,A,k,pre,own){ let r=R.r, a=r, e=A?['e','Ate','ire','se','ATe','Dve','e','vahe','mahe'][k]:['a','atus','us','Ta','aTus','a','a','va','ma'][k]; const w=(s,x,y=e,o)=>{ a=x; e=y; d.step(s,[...pre,x,y].filter(z=>z!==''),o); }, info=(s,g,te)=>d.step(s,null,{g,te});
+  w(A?(k===0||k===2?'3.4.81':k===3?'3.4.80':'3.4.79'):'3.4.82',a,e); const sg=!A&&k%3===0, thal=!A&&k===3, nal=!A&&(k===0||k===6), clu=/[^aAiIuUfFeEoO]{2}$/.test(r), kit=!sg&&!clu;
+  if(/E$/.test(r)){ w('6.1.45',cut(r)+'A'); r=a; } if(kit) info('1.2.5','This ending counts as if it had the marker k.','ఈ ప్రత్యయం కిత్ వంటిది.');
+  const S0=SAMP[r]&&r!=='grah'&&r!=='praC'?SAMP[r]:'', vowelEnd=isV(last(r)), aniT=R.it==='a';
+  // i before the ending
+  let it=false; const cons=!isV(e[0]); if(cons){ if(KRADI.includes(r)) info('7.2.13','After kṛ, sṛ, bhṛ, vṛ, stu, dru, sru and śru, liṭ does not take i.','కృ మొదలైన ధాతువుల తర్వాత లిట్ కు ఇట్ రాదు.'); else if(thal&&aniT&&/f$/.test(r)) info('7.2.61','This root does not take i before thal.','ఈ ధాతువు తర్వాత థల్ కు ఇట్ రాదు.'); else if(thal&&aniT&&(vowelEnd||/a[^aAiIuUfFeEoO]+$/.test(r)||R.am)){ if(d.may(R.am?'7.2.65':'7.2.63')) it=true; else info(R.am?'7.2.65':vowelEnd?'7.2.61':'7.2.62','This root need not take i before thal.','ఈ ధాతువు తర్వాత థల్ కు ఇట్ రాకపోవచ్చు.'); } else it=true; if(it) w('7.2.35',a,'i'+e); }
+  const V=()=>isV(e[0]), sh=()=>{ const m=a.match(/^([^aAiIuUfFeEoO]*[iu])s(.*)$/); if(m&&SH.includes(R.r)) w('8.3.59',m[1]+'z'+m[2].replace(/^T/,'W')); };
+  // the special doublings
+  if(r==='BU'){ if(V()) w('6.4.88','BUv'); double('BU',(s,x)=>w(s,x),a); w('7.4.73','ba'+a.slice(2)); if(!V()) return; return fin(); }
+  if(r==='i'){ if(sg){ const x=nal&&(k===0||d.may('7.1.91'))?'E':'e'; w('6.1.8','ii'); w(x==='E'?'7.2.115':'7.3.84','i'+x); if(V()) w('6.1.78','i'+(x==='E'?'Ay':'ay')); w('6.4.78','iy'+a.slice(1)); return fin(); } w('6.4.81','y'); w('6.1.8','iy'); w('7.4.69','Iy'); return fin(); }
+  if(/^a/.test(r)){ w('6.1.8',r+r); w('7.4.60','a'+r); w('7.4.70','A'+r); if(/^a[^aAiIuUfFeEoO]{2}/.test(r)) w('7.4.71','An'+r); else w('6.1.101','A'+r.slice(1)); return fin(); }
+  if(/^A/.test(r)){ w('6.1.8',r+r); w('7.4.60','A'+r); w('7.4.59','a'+r); w('6.1.101',r); return fin(); }
+  if(/^[iu]/.test(r)){ w('6.1.8',r+r); w('7.4.60',r[0]+r); if(sg){ w('7.3.86',r[0]+GUNA[r[0]]+r.slice(1)); w('6.4.78',r[0]+YAN[r[0]]+a.slice(1)); } else w('6.1.101',long1(r[0])+r.slice(1)); return fin(); }
+  if(S0){ if(kit){ w(r==='vad'||S0?'6.1.15':'6.1.16',S0); if(r==='svap'){ double('sup',(s,x)=>w(s,x),'sup'); sh(); return fin(); } w('6.1.8',S0+S0); w('7.4.60',S0[0]+S0); w('6.1.101',long1(S0[0])+S0.slice(1)); if(r==='vas') w('8.3.60','Uz'); return fin(); }
+    double(r,(s,x)=>w(s,x),r); w('6.1.17',S0.replace(/[^aAiIuUfFeEoO]$/,'')+r); if(r==='svap') sh(); return strong(a.slice(-r.length)); }
+  // e for a, without the doubled syllable
+  const etva=/^[^aAiIuUfFeEoO]a[^aAiIuUfFeEoO]$/.test(r)&&!/^[kKgGhvCJWQTDPB]/.test(r)&&r!=='jan'||['Baj','Pal'].includes(r), opt=['Bram','rAj'].includes(r);
+  const lop=kit&&['gam','jan'].includes(r);
+  double(r,(s,x)=>w(s,x),r); if(r==='dyut') w('7.4.67','di'+r); if(r==='vyaT') w('7.4.68','vi'+r); sh();
+  if((etva||opt)&&(kit||thal&&it)&&(!opt||d.may(r==='rAj'?'6.4.125':'6.4.124'))){ w(['Baj','Pal'].includes(r)?'6.4.122':opt?r==='rAj'?'6.4.125':'6.4.124':kit?'6.4.120':'6.4.121',r.replace(/[aA]/,'e')); return fin(); }
+  if(R.r[0]==='C'){ w('6.1.73',a.replace('C','tC')); w('8.4.40',a.replace('tC','cC')); }
+  if(r==='ji'||r==='hi'||r==='ci'&&d.may('7.3.58')) w(r==='ji'?'7.3.57':r==='ci'?'7.3.58':'7.3.56',({ji:'jigi',hi:'jiGi',ci:'ciki'})[r]);
+  const L=a.length-r.length, h=a.slice(0,L);
+  if(lop){ w('6.4.98',h+(r==='gam'?'gm':'jn')); if(r==='jan') w('8.4.40',h+'jY'); return fin(); }
+  if(!kit&&!clu||sg) return strong(a.slice(L)); if(!vowelEnd){ if(r==='grah') w('6.1.16',h+'gfh'); return fin(); }
+  if(/A$/.test(a)){ if(V()) w('6.4.64',cut(a)); return fin(); } if(!V()) return fin();
+  const l=last(a), two=/[^aAiIuUfFeEoO]{2}.$/.test(a.slice(L-0))&&/^[^aAiIuUfFeEoO]{2}/.test(r); if(l==='f'){ if(/^[^aAiIuUfFeEoO]{2}/.test(r)) w('7.4.10',cut(a)+'ar'); else w('6.1.77',cut(a)+'r'); } else if('iI'.includes(l)&&!two) w('6.4.82',cut(a)+'y'); else w('6.4.77',cut(a)+('iI'.includes(l)?'iy':'uv')); fin();
+  function strong(b){ const h=a.slice(0,a.length-b.length), p=(s,x)=>w(s,h+x); if(/A$/.test(b)){ if(nal){ w('7.1.34',a,'O'); return w('6.1.88',cut(a),'O'); } if(it) w('6.4.64',cut(a)); return fin(); }
+    const v=nal&&r!=='praC'&&(isV(last(b))||/a[^aAiIuUfFeEoO]$/.test(b))&&(k===0||d.may('7.1.91')); if(R.am&&thal&&!it){ p('6.1.58',b.replace('f','fa')); p('6.1.77',b.replace('f','ra')); }
+    else if(isV(last(b))){ const g=(v?VRD:GUNA)[last(b)]; p(v?'7.2.115':'7.3.84',cut(b)+g); if(V()&&AY[last(g)]) p('6.1.78',cut(b)+AY[g]); } else if(v) p('7.2.116',cut(b,2)+'A'+last(b)); else if(/[iuf][^aAiIuUfFeEoO]$/.test(b)) p('7.3.86',cut(b,2)+GUNA[b[b.length-2]]+last(b)); fin(); }
+  function fin(){ if(/pr[a]C$/.test(a)&&V()){ w('6.1.73',cut(a)+'tC'); w('8.4.40',cut(a,2)+'cC'); }
+    if(pre.length===0){ const t=tools(d,R); if(!V()&&!isV(last(a))) t.meet(); else if(/^i?[sD]/.test(e)||e[0]==='s') t.shatva(); a=d.T[0]; e=d.T[1]; } else if(/^s/.test(e)) w('8.3.59',a,'z'+e.slice(1));
+    if(/^Dv/.test(e)&&/[iIuUfFeEoO]$/.test(a)) w('8.3.78',a,'Q'+e.slice(1)); if(/^iDv/.test(e)&&/[iIuUfFeEoOyrlvh]$/.test(a)&&d.may('8.3.79')) w('8.3.79',a,'iQ'+e.slice(2)); } }
+function perfect(d,t,R,own,A,pas,k){ const am=R.g===10?'3.1.35':R.r==='day'?'3.1.37':heavy(R.r)?'3.1.36':''; d.step('3.4.115',null,{name:[t.e,'ārdhadhātuka','ఆర్ధధాతుక']}); if(!am) return lit(d,R,A,k,[],own);
+  d.step(am,[d.T[0],'Am',d.T[1]]); if(R.g===10){ t.setR('7.3.84',cut(t.r)+'e'); t.setR('6.1.78',cut(t.r)+'ay'); } const x=d.T[0]+'Am'; d.step('2.4.81',[x]); const kf=pas||d.may('3.1.40'), as=!kf&&d.may('2.4.52');
+  const r=kf?'kf':as?'as':'BU'; d.step('3.1.40',[x,r],{g:`The perfect of ${r==='kf'?'kṛ':r==='as'?'as':'bhū'} is added.`,te:`${T.telugu(r)} ధాతువు లిట్ రూపం చేరుతుంది.`}); if(as){ const e=['a','atus','us','iTa','aTus','a','a','iva','ima'][k]; d.step('3.4.82',[x,'as',e]); d.step('6.1.8',[x,'asas',e]); d.step('7.4.60',[x,'aas',e]); d.step('7.4.70',[x,'Aas',e]); d.step('6.1.101',[x,'As',e]); d.step('6.1.101',[x+'As',e]); } else { lit(d,{r,it:r==='kf'?'a':'s',g:1},r==='kf'&&A,k,[x],own); d.step('8.3.23',[cut(x)+'M',...d.T.slice(1)]); if(d.may('8.4.59')) d.step('8.4.58',[cut(x)+(r==='kf'?'Y':'m'),...d.T.slice(1)]); } }
+// āśīrliṅ
+function bless(d,t,R,A,k,own){ d.step('3.4.116',null,{name:[t.e,'ārdhadhātuka','ఆర్ధధాతుక']}); const r=R.r;
+  if(!A){ const e=['yAt','yAstAm','yAsus','yAs','yAstam','yAsta','yAsam','yAsva','yAsma'][k], b=k===2?'us':['t','tAm','','s','tam','ta','am','va','ma'][k]; if(k===2) t.setE('3.4.108','us'); else if([1,4,5,6].includes(k)) t.setE('3.4.101',b); else t.setE(k>6?'3.4.99':'3.4.100',b); t.setE('3.4.103','yAs'+b); if(k===0||k===3) t.setE('8.2.29',e); d.step('3.4.104',null,{g:'Here yāsuṭ has the marker k, so there is no guṇa.',te:'ఇక్కడ యాసుట్ కిత్, కాబట్టి గుణం రాదు.'});
+    if(/[AE]$/.test(r)&&R.g!==10){ if(/E$/.test(r)) t.setR('6.1.45',cut(r)+'A'); const x=t.r; if(R.I||['sTA','gE'].includes(r)) return t.setR('6.4.67',cut(x)+'e'); if(/^[^aAiIuUfFeEoO]{2}/.test(r)&&d.may('6.4.68')) t.setR('6.4.68',cut(x)+'e'); return; }
+    if(r==='smf') return t.setR('7.4.29','smar'); if(r==='i') return t.setR('7.4.25','I'); passive(d,t,R.r==='jan'||R.r==='tan'?{...R,r:R.r+' '}:R); return; }
+  if(k===2) t.setE('3.4.105','ran'); if(k===6) t.setE('3.4.106','a'); t.setE('3.4.102','sIy'+t.e); if([0,1,3,4].includes(k)) t.setE('3.4.107',({0:'sIysta',1:'sIyAstAm',3:'sIysTAs',4:'sIyAsTAm'})[k]); if(/^sIy[^aAiI]/.test(t.e)) t.setE('6.1.66','sI'+t.e.slice(3));
+  if(/E$/.test(r)) t.setR('6.1.45',cut(r)+'A'); if(R.it!=='a') iT(d,t,R); else d.step('7.2.10',null,{g:'The root does not let i come before this suffix.',te:'ఈ ధాతువు తర్వాత ఇట్ రాదు.'}); const no=(s)=>d.step(s,null,{g:'Here the suffix counts as marked with k, so there is no guṇa.',te:'ఇక్కడ ప్రత్యయం కిత్ వంటిది, కాబట్టి గుణం రాదు.'});
+  if(R.it==='a'&&/f$/.test(r)&&!/^[^aAiIuUfFeEoO]{2}/.test(r)) no('1.2.12'); else if(R.it==='a'&&/[iuf][^aAiIuUfFeEoO]$/.test(r)){ no('1.2.11'); t.meet(); } else strongJoin(d,t,R); t.shatva(); const i=t.e; if(/Is[tT]/.test(i)){ t.setE('8.3.59',i.replace(/Is([tT])/,'Iz$1')); t.setE('8.4.41',t.e.replace('Izt','Izw').replace('IzT','IzW')); } if(k===5&&/[iIuUfeEoO]$/.test(t.r)&&/^[sz]IDv/.test(t.e)) t.setE('8.3.78',t.e.replace('D','Q')); if(k===5&&/^i[sz]IDv/.test(t.e)&&/[iIuUfFeEoOyrlvh]$/.test(t.r)&&d.may('8.3.79')) t.setE('8.3.79',t.e.replace('D','Q')); }
+// luṅ. Gives true when the stem ends in a and meets the ending like the imperfect
+function aorist(d,t,R,own,A,pas,k,pa){ let r=R.r, e=t.e; const w=(s,...z)=>{ d.step(s,z); e=z[z.length-1]; };
+  const P1=()=>{ if([1,4,5,6].includes(k)) t.setE('3.4.101',{1:'tAm',4:'tam',5:'ta',6:'am'}[k]); else if(k===0||k===3) t.setE('3.4.100',cut(t.e)); else if(k>6) t.setE('3.4.99',cut(t.e)); }, them=()=>{ if(k===2) t.setE('7.1.3','ant'+t.e.slice(1)); if(!A){ if(k===2){ t.setE('3.4.100','ant'); t.setE('8.2.23','an'); } else P1(); } };
+  const no=(s,g,te)=>d.step(s,null,{g:g||'Here the suffix counts as marked with k, so there is no guṇa.',te:te||'ఇక్కడ ప్రత్యయం కిత్ వంటిది, కాబట్టి గుణం రాదు.'}), sign=(s,x)=>{ d.step('3.1.43',[d.T[0],'cli',t.e]); d.step(s,[d.T[0],x,t.e]); };
+  if(r==='i'){ t.setR('2.4.45','gA'); r='gA'; } if(/E$/.test(r)&&R.g!==10){ t.setR('6.1.45',cut(r)+'A'); r=t.r; }
+  // ciṇ
+  if(k===0&&(pas||A&&(r==='pad'||['buD','jan','dIp'].includes(r)&&R.g===4&&d.may('3.1.61')))){ sign(pas?'3.1.66':r==='pad'?'3.1.60':'3.1.61','i'); d.step('6.4.104',[d.T[0],'i']);
+    cin(); return false; }
+  if(pas&&k>0&&(isV(last(r))||['grah','dfS'].includes(r))&&d.may('6.4.62')){ sign('3.1.44','s'); if(k===2) t.setE('7.1.5','ata'); d.step('6.4.62',[t.r,'is',t.e],{g:'In the passive this suffix may take i and act like ciṇ.',te:'కర్మణి లో ఈ ప్రత్యయం ఇట్ తీసుకుని చిణ్ లా పని చేయవచ్చు.'}); cin(); if(k===5) d.step('8.2.25',[t.r,'i',t.e]); d.T=[d.T[0],d.T[1]+d.T[2]]; t.shatva(); const y=d.T[1].replace(/^i[sz]([tT])/,(q,c)=>'iz'+({t:'w',T:'W'})[c]); if(y!==d.T[1]) d.step('8.4.41',[d.T[0],y]); if(k===5&&R.g!==10&&/[iIuUyrlvh]$/.test(t.r)&&d.may('8.3.79')) d.step('8.3.79',[d.T[0],d.T[1].replace('D','Q')]); return false; }
+  if(KSA.includes(r)&&(r!=='Sliz'||!pas)||pas&&['tuz','duz','puz','Suz'].includes(r)){ sign('3.1.45','sa'); no('1.1.5'); t.meet(); them(); if(isV(t.e[0])&&t.e!=='anta'&&t.e!=='an'){ d.step('7.3.72',[d.T[0],cut(d.T[1]),t.e]); d.T=[d.T[0],d.T[1]+d.T[2]]; return 'done'; } return true; }
+  if(!pas){
+    // caṅ
+    if(R.g===10||['Sri','dru','sru'].includes(r)){ sign('3.1.48','a'); if(R.g===10) nic(); else { const l=last(r); double(r,(s,x)=>w(s,x,'a',t.e),r); w('6.4.77',cut(d.T[0])+(l==='i'?'iy':'uv'),'a',t.e); } them(); return true; }
+    // aṅ
+    const irit=IRIT.includes(r)&&R.g!==4, lipsic=['lip','sic'].includes(r), dy=DYUT.includes(r)&&!A;
+    if(['vac','KyA'].includes(r)||!A&&(lipsic||dy||PUS.includes(r)&&R.g===4||LDIT.includes(r)||r==='vid'&&R.g===6||irit&&d.may('3.1.57'))||A&&lipsic&&d.may('3.1.54')){
+      sign(['vac','KyA'].includes(r)?'3.1.52':lipsic?A?'3.1.54':'3.1.53':irit?'3.1.57':'3.1.55','a'); if(r==='vac'){ t.setR('7.4.20','vauc'); t.setR('6.1.87','voc'); } else if(r==='pat') t.setR('7.4.19','papt'); else if(r==='KyA') t.setR('6.4.64','Ky'); else if(r==='dfS') t.setR('7.4.16',r.replace('f','ar')); else { dropN(t,R); no('1.1.5','The suffix has the marker ṅ, so there is no guṇa.','ప్రత్యయం ఙిత్ కాబట్టి గుణం రాదు.'); } them(); return true; }
+  }
+  sign('3.1.44','s'); const luk=!A&&(['sTA','dA','DA','BU','gA'].includes(t.r)&&own.r!=='gE'||r==='pA'||r==='GrA'&&d.may('2.4.78'));
+  if(A){ if(k===2) t.setE('7.1.5','ata'); } else if(k===2&&t.r!=='BU'){ t.setE(luk?'3.4.110':'3.4.109','us'); } else if(k===2){ t.setE('7.1.3','anti'); t.setE('3.4.100','ant'); t.setE('8.2.23','an'); } else P1();
+  if(luk){ d.step(r==='GrA'?'2.4.78':'2.4.77',[d.T[0],t.e]); if(r==='BU'){ if(isV(t.e[0])) t.setR('6.4.88','BUv'); return false; } if(k===2) t.setR('6.1.96',cut(t.r)); else if(k===6) d.step('6.1.101',[cut(t.r),'Am']); return false; }
+  const S=(s,a,x,y)=>{ d.step(s,[a,x,y]); }, T0=()=>d.T[0], join=()=>{ d.T=[d.T[0],d.T[1]+(d.T[2]||'')]; }, zw=()=>{ const x=d.T[1], y=x.replace(/^(i|I)?[sz]([tT])/,(q,i,c)=>(i||'')+'z'+({t:'w',T:'W'})[c]); if(y!==x&&(/^[iI]/.test(x)||/[iIuUfFeEoOkr]$/.test(d.T[0]))) d.step('8.4.41',[d.T[0],y]); };
+  const a=()=>d.T[0]; let it=R.it!=='a'||R.g===10; if(r==='kram'&&A) it=false; if(r==='su'&&!A){ it=true; d.step('7.2.72',null,{g:'After su, sic takes i in the parasmaipada.',te:'సు తర్వాత పరస్మైపదంలో సిచ్ కు ఇట్ వస్తుంది.'}); }
+  if(!A&&(/A$/.test(a())||['yam','nam'].includes(r))){ d.step('7.2.73',[a()+(/A$/.test(a())?'s':'s'),'is',t.e]); if(k===0||k===3){ d.step('7.3.96',[a(),'is','I'+t.e]); d.step('8.2.28',[a(),t.e]); } else join(); if(/ms$/.test(a())) d.step('8.3.24',[cut(a(),2)+'Ms',d.T[1]]); t.shatva(); zw(); return false; }
+  if(R.g===8&&r==='tan'&&A&&(k===0||k===3)&&d.may('2.4.79')){ d.step('2.4.79',[a(),t.e]); d.step('6.4.37',['ta',t.e]); return false; }
+  if(it){ d.step('7.2.35',[a(),'is',t.e]); if(r==='grah') d.step('7.2.37',[a(),'Is',t.e]);
+    if(!A){ if(isV(last(r))){ const x=VRD[last(r)]; t.setR('7.2.1',cut(r)+x); if(AY[last(x)]) t.setR('6.1.78',cut(r)+AY[x]); } else if(/a[^aAiIuUfFeEoO]$/.test(r)){ if(/[hmy]$/.test(r)||['has','lag'].includes(r)) no('7.2.5','The vowel of this root does not become long here.','ఈ ధాతువు అచ్చు ఇక్కడ దీర్ఘం కాదు.'); else if(/[lr]$/.test(r)) t.setR('7.2.2',cut(r,2)+'A'+last(r)); else if(['vad','vraj'].includes(r)) t.setR('7.2.3',cut(r,2)+'A'+last(r)); else if(isC(r[0])&&!d.may('7.2.7')) no('7.2.4','With i, the vowel does not become long.','ఇట్ ఉంటే అచ్చు దీర్ఘం కాదు.'); else if(isC(r[0])) t.setR('7.2.7',cut(r,2)+'A'+last(r)); } else t.guna(); }
+    else { if(R.g===10){ t.guna(); } else t.guna(); }
+    if(!A&&(k===0||k===3)){ d.step('7.3.96',[a(),d.T[1],'I'+t.e]); d.step('8.2.28',[a(),t.e]); return false; }
+    if(k===5&&A){ d.step('8.2.25',[a(),cut(d.T[1]),t.e]); join(); d.T[1]=d.T[1]; if(/[iIuUfFeEoOyrlvh]$/.test(a())&&d.may('8.3.79')) d.step('8.3.79',[a(),d.T[1].replace('D','Q')]); return false; }
+    join(); t.shatva(); zw(); return false; }
+  // no i
+  d.step('7.2.10',null,{g:'The root does not let i come before this suffix.',te:'ఈ ధాతువు తర్వాత ఇట్ రాదు.'}); if(!A&&(k===0||k===3)) d.step('7.3.96',[a(),'s','I'+t.e]);
+  if(R.am&&!(A)){ t.setR('6.1.58',r.replace('f','fa')); t.setR('6.1.77',r.replace('f','ra')); }
+  if(!A){ const x=a(); if(isV(last(x))) t.setR('7.2.1',cut(x)+VRD[last(x)]); else { const m=x.match(/^(.*)([aiuf])([^aAiIuUfFeEoO]+)$/); if(m) t.setR('7.2.3',m[1]+VRD[m[2]]+m[3]); } if(r==='praC'&&0) ; }
+  else if(/f$/.test(r)) no('1.2.12'); else if(/A$/.test(r)&&(GHU.includes(r)||r==='sTA')){ t.setR('1.2.17',cut(a())+'i'); } else if(/[iuf][^aAiIuUfFeEoO]$/.test(r)) no('1.2.11'); else if(isV(last(r))) t.guna(); else if(r==='gam'&&d.may('1.2.13')) t.setR('6.4.37','ga');
+  const x=a(), jh=/^[tTD]/.test(t.e); if(/[aiuf]$/.test(x)&&jh&&k!==5){ d.step('8.2.27',[x,t.e]); return false; }
+  if(k===5&&A){ d.step('8.2.25',[x,t.e]); if(/[iIuUfFeEoO]$/.test(x)) t.setE('8.3.78','Q'+t.e.slice(1)); else { if(/s$/.test(x)) t.setR('7.4.49',cut(x)+'t'); t.meet(); } return false; }
+  if(jh&&isC(last(x))&&!/[mnrl]$/.test(x)){ if(/s$/.test(x)) t.setR('7.4.49',cut(x)+'t'); d.step('8.2.26',[a(),t.e]); t.meet(); return false; }
+  join(); if(/A$/.test(x)&&0) return false; t.meet(); zw(); return false;
+  function cin(){ if(R.g===10){ t.setR('6.4.51',cut(t.r)); if(own.caus&&MIT.includes(own.r)&&d.may('6.4.93')) t.setR('6.4.93',own.r.replace('a','A')); } else if(/A$/.test(t.r)) t.setR('7.3.33',t.r+'y'); else if(r==='jan'||CALM.includes(r)) no('7.3.35','The vowel of this root does not become long here.','ఈ ధాతువు అచ్చు ఇక్కడ దీర్ఘం కాదు.'); else if(r==='raB'||r==='laB'&&d.may('7.1.69')){ if(r==='raB') nasalB(t,R); else { t.setR('7.1.69','lanB'); t.setR('8.3.24','laMB'); t.setR('8.4.58','lamB'); } } else if(r==='praC'){ t.setR('6.1.73','pratC'); t.setR('8.4.40','pracC'); } else t.vrddhi(); }
+  // ṇic before caṅ
+  function nic(){ let b=R.r; const caus=own.caus, o=own.r, ada=ADANTA.includes(o)&&!caus, bs=cut(R.r); const W=(s,x)=>w(s,x,'a',t.e); W('6.4.51',bs); let y=bs; if(o==='svap'){ W('6.1.18','sup'); double('sup',W,'sup'); W('7.4.94','sUsup'); W('8.3.59','sUzup'); return; }
+    if(caus&&o==='pA'){ W('7.4.4','py'); double('pA',W,'py'); W('7.4.4','pIpy'); return; }
+    const m=y.match(/^(.*)([AeEoOIU])([^aAiIuUfFeEoO])$/), fix=ada||(MARK_F.includes(o)&&(caus||o!=='sev')); let sh=!!m&&!fix; if(sh&&SHORT2.includes(o)&&!d.may('7.4.3')) sh=false;
+    if(sh){ y=m[1]+({A:'a',e:'i',E:'i',o:'u',O:'u',I:'i',U:'u'})[m[2]]+m[3]; W('7.4.1',y); }
+    if(caus&&o==='sTA'){ y='sTip'; W('7.4.5',y); } if(caus&&o==='GrA'&&d.may('7.4.6')){ y='Grip'; W('7.4.6',y); }
+    if(/ar[^aAiIuUfFeEoO]$/.test(y)&&/f/.test(o)&&d.may('7.4.7')){ y=o; W('7.4.7',y); }
+    const dbl=/[uU]$/.test(o)&&caus?o:/^[iu]/.test(o)&&0?o:y; const V0=y.match(/^([^aAiIuUfFeEoO]*)(.*)$/);
+    if(isV(y[0])){ const q=y.match(/^([aAiIuUfFeEoO])([^aAiIuUfFeEoO]+)$/), c=q[2].length>1&&/^[nmrNYRMd]/.test(q[2])?q[2].slice(1):q[2], pre=q[1]+q[2].slice(0,q[2].length-c.length); W('6.1.2',pre+c+(ada?'a':'i')+c); const k0=c[0], ab=({k:'c',K:'c',g:'j',G:'j',h:'j',B:'b',D:'d',T:'t',W:'w',Q:'q',P:'p',C:'c',J:'j'})[k0]||k0; const vi=ada?'a':'i'; W('7.4.60',pre+k0+vi+c); if(ab!==k0) W('8.4.54',(/N$/.test(pre)&&ab==='c'?cut(pre)+'Y':pre)+ab+vi+c); return; }
+    let h=double(dbl,W,y); const light1=/^[^aAiIuUfFeEoO]+[aiuf][^aAiIuUfFeEoO]$/.test(y); let v=h[1];
+    if(light1&&!ada){ if(/[uU]$/.test(o)&&caus&&v==='u'&&(/^[pPbBmyrlvj]/.test(o)&&!/^[^aAiIuUfFeEoO]{2}/.test(o)||['Sru','sru','dru','plu','cyu'].includes(o)&&d.may('7.4.81'))){ v='i'; h=h[0]+'i'; W(/^[^aAiIuUfFeEoO]{2}/.test(o)?'7.4.81':'7.4.80',h+y); } if(v==='a'&&!['smf','praT'].includes(o)){ h=h[0]+'i'; v='i'; W('7.4.79',h+y); } else if(v==='a') no('7.4.95','In the doubled syllable of this root, a stays.','ఈ ధాతువు అభ్యాసంలో అకారం అలాగే ఉంటుంది.'); if(/^[^aAiIuUfFeEoOC][aAiIuUfFeEoO]/.test(y)){ h=h[0]+long1(v); W('7.4.94',h+y); } }
+    if(['vezw','cezw'].includes(o)&&d.may('7.4.96')){ h=h[0]+'a'; W('7.4.96',h+y); }
+    if(o==='gaR'&&d.may('7.4.97')){ h='jI'; W('7.4.97',h+y); }
+    if(/[iIuU]$/.test(h)&&y[0]==='s'&&(SH.includes(o)||o==='sTA')) W('8.3.59',h+'z'+y.slice(1).replace(/^T/,'W').replace(/^n/,'R')); if(o==='dyut') W('7.4.67','di'+y); if(y[0]==='C'){ W('6.1.73',h+'t'+y); W('8.4.40',h+'c'+y); } } }
 
 /* Kṛdantas */
 const UDIT=['vft','vfD','Sam','Bram','kram','iz','tan','Sram','dam','tam','klam','SaMs','sraMs','DvaMs','BraMS','Gfz','gfD','luB'], KITIT=['mfq','muz'], CALM=['Sam','Bram','kram','jan','Sram','dam','tam','klam'];
@@ -520,8 +635,13 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "1.1.39":["कृन्मेजन्तः","saṃjñā","A kṛt formation ending in m or in e, o, ai, au is an avyaya."],
 "1.1.40":["क्त्वातोसुन्कसुनः","saṃjñā","Forms ending in ktvā, tosun and kasun are avyaya (indeclinable)."],
 "1.2.4":["सार्वधातुकमपित्","atideśa","A sārvadhātuka affix not marked with p is treated as if marked with ṅ."],
+"1.2.5":["असंयोगाल्लिट् कित्","atideśa","After a root that does not end in a cluster, liṭ without p counts as marked with k."],
 "1.2.7":["मृडमृदगुधकुषक्लिशवदवसः क्त्वा","atideśa","After mṛḍ, mṛd, gudh, kuṣ, kliś, vad and vas, ktvā with i still counts as marked with k."],
 "1.2.8":["रुदविदमुषग्रहिस्वपिप्रच्छः संश्च","atideśa","After rud, vid, muṣ, grah, svap and prach, ktvā and san count as marked with k."],
+"1.2.11":["लिङ्सिचावात्मनेपदेषु","atideśa","After a root with i, u or ṛ before its final consonant, liṅ and sic that begin with a consonant count as marked with k in the ātmanepada."],
+"1.2.12":["उश्च","atideśa","After a root in ṛ, too, liṅ and sic without i count as marked with k in the ātmanepada."],
+"1.2.13":["वा गमः","atideśa","After gam, liṅ and sic optionally count as marked with k in the ātmanepada."],
+"1.2.17":["स्था घ्वोरिच्च","vidhi","sthā and the roots called ghu take i in the ātmanepada, and sic then counts as marked with k."],
 "1.2.18":["न क्त्वा सेट्","atideśa","ktvā with the augment i does not count as marked with k."],
 "1.2.25":["तृषिमृषिकृशेः काश्यपस्य","atideśa","After tṛṣ, mṛṣ and kṛś, ktvā with i optionally counts as marked with k."],
 "1.2.26":["रलो व्युपधाद्धलादेः संश्च","atideśa","After a root that begins with a consonant and has i or u before its last consonant, ktvā and san with i optionally count as marked with k."],
@@ -543,6 +663,7 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "1.3.72":["स्वरितञितः कर्त्रभिप्राये क्रियाफले","vidhi","After a root marked with ñ or with a svarita vowel, ātmanepada endings are used when the fruit of the action goes to the agent."],
 "1.3.74":["णिचश्च","vidhi","A root in ṇic takes the ātmanepada when the result of the action is for the agent."],
 "1.3.78":["शेषात् कर्तरि परस्मैपदम्","vidhi","After the remaining roots, parasmaipada endings are used for the agent."],
+"1.3.91":["द्युद्भ्यो लुङि","vidhi","In luṅ, dyut and the roots that follow it optionally take the parasmaipada."],
 "1.4.3":["यू स्त्र्याख्यौ नदी","saṃjñā","Feminine words in long ī and ū are called nadī."],
 "1.4.5":["वाऽऽमि","saṃjñā","Before ām, a feminine ī or ū that takes iyaṅ or uvaṅ is optionally called nadī; strī is excepted."],
 "1.4.6":["ङिति ह्रस्वश्च","saṃjñā","Short i and u stems of the feminine, too, are optionally called nadī before the endings marked with ṅ."],
@@ -564,13 +685,35 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "2.3.46":["प्रातिपदिकार्थलिङ्गपरिमाणवचनमात्रे प्रथमा","vidhi","The first case is used when only the stem meaning, gender, measure or number is expressed."],
 "2.3.47":["सम्बोधने च","vidhi","The first case is also used in addressing someone."],
 "2.3.50":["षष्ठी शेषे","vidhi","The sixth case is used for the remaining relations, such as owner and owned."],
+"2.4.45":["इणो गा लुङि","vidhi","In luṅ, i ‘go’ is replaced by gā."],
+"2.4.52":["अस्तेर्भूः","vidhi","Before an ārdhadhātuka, as is replaced by bhū."],
 "2.4.75":["जुहोत्यादिभ्यः श्लुः","vidhi","After hu and the roots that follow it, śap is replaced by ślu, that is, dropped."],
+"2.4.77":["गातिस्थाघुपाभूभ्यः सिचः परस्मैपदेषु","vidhi","After gā, sthā, the ghu roots, pā and bhū, sic is dropped in the parasmaipada."],
+"2.4.78":["विभाषा घ्राधेट्शाच्छासः","vidhi","After ghrā, dhe, śā, chā and sā, sic is optionally dropped in the parasmaipada."],
+"2.4.79":["तनादिभ्यस्तथासोः","vidhi","After tan and the roots that follow it, sic is optionally dropped before ta and thās."],
+"2.4.81":["आमः","vidhi","After ām, liṭ is dropped."],
 "2.4.85":["लुटः प्रथमस्य डारौरसः","vidhi","The third-person endings of luṭ become ḍā, rau and ras."],
 "3.1.1":["प्रत्ययः","adhikāra","Heading: what follows is called an affix (pratyaya)."],
 "3.1.25":["सत्यापपाशरूपवीणातूलश्लोकसेनालोमत्वचवर्मवर्णचूर्णचुरादिभ्यो णिच्","vidhi","ṇic is added to satya and the rest and to the roots cur and the rest."],
 "3.1.26":["हेतुमति च","vidhi","ṇic comes after a root also when someone causes the action."],
 "3.1.32":["सनाद्यन्ता धातवः","saṃjñā","Forms ending in san and the other affixes of that group are called dhātu."],
 "3.1.33":["स्यतासी लृलुटोः","vidhi","sya and tāsi are added before lṛṅ, lṛṭ and luṭ."],
+"3.1.35":["कास्प्रत्ययादाममन्त्रे लिटि","vidhi","After kās and after a root made with a suffix, ām is added in liṭ, outside the mantras."],
+"3.1.36":["इजादेश्च गुरुमतोऽनृच्छः","vidhi","Before liṭ, ām is added after a root that begins with a heavy vowel other than a and ā; ṛcch is excepted."],
+"3.1.37":["दयायासश्च","vidhi","Before liṭ, ām is added after day, ay and ās, too."],
+"3.1.40":["कृञ् चानुप्रयुज्यते लिटि","vidhi","After ām, the liṭ form of kṛ, bhū or as is added."],
+"3.1.43":["च्लि लुङि","vidhi","Before luṅ, cli is added after the root."],
+"3.1.44":["च्लेः सिच्","vidhi","cli is replaced by sic."],
+"3.1.45":["शल इगुपधादनिटः क्सः","vidhi","After an aniṭ root that ends in ś, ṣ, s or h and has i, u or ṛ before it, cli is replaced by ksa."],
+"3.1.48":["णिश्रिद्रुस्रुभ्यः कर्तरि चङ्","vidhi","After ṇi, śri, dru and sru, cli is replaced by caṅ when the agent is meant."],
+"3.1.52":["अस्यतिवक्तिख्यातिभ्योऽङ्","vidhi","After as ‘throw’, vac and khyā, cli is replaced by aṅ."],
+"3.1.53":["लिपिसिचिह्वश्च","vidhi","After lip, sic and hve, too, cli is replaced by aṅ."],
+"3.1.54":["आत्मनेपदेष्वन्यतरस्याम्","vidhi","After lip, sic and hve, aṅ is optional in the ātmanepada."],
+"3.1.55":["पुषादिद्युताद्यॢदितः परस्मैपदेषु","vidhi","In the parasmaipada, cli is replaced by aṅ after the puṣ group, the dyut group and roots marked with ḷ."],
+"3.1.57":["इरितो वा","vidhi","After a root marked with ir, cli is optionally replaced by aṅ in the parasmaipada."],
+"3.1.60":["चिण् ते पदः","vidhi","After pad, cli is replaced by ciṇ before ta."],
+"3.1.61":["दीपजनबुधपूरितायिप्यायिभ्योऽन्यतरस्याम्","vidhi","After dīp, jan, budh, pūr, tāy and pyāy, cli is optionally replaced by ciṇ before ta."],
+"3.1.66":["चिण् भावकर्मणोः","vidhi","Before ta, cli is replaced by ciṇ when the state or the object is meant."],
 "3.1.67":["सार्वधातुके यक्","vidhi","yak is added before a sārvadhātuka affix that expresses the action or the object."],
 "3.1.68":["कर्तरि शप्","vidhi","śap is added before a sārvadhātuka affix that expresses the agent."],
 "3.1.69":["दिवादिभ्यः श्यन्","vidhi","śyan is added after div and the rest."],
@@ -584,7 +727,9 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "3.1.96":["तव्यत्तव्यानीयरः","vidhi","The affixes tavyat, tavya and anīyar are added to a root."],
 "3.1.133":["ण्वुल्तृचौ","vidhi","ṇvul and tṛc come after a root in the sense of the agent."],
 "3.2.102":["निष्ठा","vidhi","The niṣṭhā affixes kta and ktavatu are added to a root to express the past."],
+"3.2.110":["लुङ्","vidhi","luṅ is used for a past action."],
 "3.2.111":["अनद्यतने लङ्","vidhi","laṅ is used for the past before today."],
+"3.2.115":["परोक्षे लिट्","vidhi","liṭ is used for a past action that is not of today and that the speaker did not see."],
 "3.2.123":["वर्तमाने लट्","vidhi","laṭ is used for the present."],
 "3.3.10":["तुमुन्ण्वुलौ क्रियायां क्रियार्थायाम्","vidhi","tumun and ṇvul express an action for the sake of which another is done."],
 "3.3.13":["लृट् शेषे च","vidhi","lṛṭ is used for the future in general."],
@@ -594,11 +739,14 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "3.3.139":["लिङ्निमित्ते लृङ् क्रियातिपत्तौ","vidhi","lṛṅ is used for the future where liṅ could stand, when the action does not come about."],
 "3.3.161":["विधिनिमन्त्रणामन्त्रणाधीष्टसंप्रश्नप्रार्थनेषु लिङ्","vidhi","liṅ is used for command, invitation, permission, polite request, inquiry and prayer."],
 "3.3.162":["लोट् च","vidhi","loṭ is also used in those senses."],
+"3.3.173":["आशिषि लिङ्लोटौ","vidhi","liṅ and loṭ are used for a blessing."],
 "3.4.21":["समानकर्तृकयोः पूर्वकाले","vidhi","Of two actions with one agent, the earlier takes ktvā."],
 "3.4.69":["लः कर्मणि च भावे चाकर्मकेभ्यः","vidhi","The l-affixes express the object and the agent, and after intransitive roots the action and the agent."],
 "3.4.78":["तिप्तस्झिसिप्थस्थमिब्वस्मस् तातांझथासाथांध्वमिड्वहिमहिङ्","vidhi","The eighteen personal endings that replace l."],
 "3.4.79":["टित आत्मनेपदानां टेरे","vidhi","In a lakāra marked with ṭ, the part of an ātmanepada ending from its last vowel onward becomes e."],
 "3.4.80":["थासस्से","vidhi","In a lakāra marked with ṭ, thās becomes se."],
+"3.4.81":["लिटस्तझयोरेशिरेच्","vidhi","The ta and jha of liṭ become eś and irec."],
+"3.4.82":["परस्मैपदानां णलतुसुस्थलथुसणल्वमाः","vidhi","In liṭ, the parasmaipada endings become ṇal, atus, us, thal, athus, a, ṇal, va and ma."],
 "3.4.86":["एरुः","vidhi","In loṭ, i becomes u."],
 "3.4.87":["सेर्ह्यपिच्च","vidhi","In loṭ, si becomes hi, which is not treated as marked with p."],
 "3.4.89":["मेर्निः","vidhi","In loṭ, mi becomes ni."],
@@ -611,19 +759,28 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "3.4.101":["तस्थस्थमिपां तांतंतामः","vidhi","In a lakāra marked with ṅ, tas, thas, tha and mip become tām, tam, ta and am."],
 "3.4.102":["लिङस्सीयुट्","vidhi","liṅ endings take the augment sīyuṭ."],
 "3.4.103":["यासुट् परस्मैपदेषूदात्तो ङिच्च","vidhi","Parasmaipada endings of liṅ take the augment yāsuṭ, which is udātta and treated as marked with ṅ."],
+"3.4.104":["किदाशिषि","atideśa","In a blessing, yāsuṭ is marked with k."],
 "3.4.105":["झस्य रन्","vidhi","In liṅ, jha becomes ran."],
 "3.4.106":["इटोऽत्","vidhi","In liṅ, iṭ becomes a."],
+"3.4.107":["सुट् तिथोः","vidhi","The t and th of liṅ take the augment s."],
 "3.4.108":["झेर्जुस्","vidhi","In liṅ, jhi becomes jus."],
 "3.4.109":["सिजभ्यस्तविदिभ्यश्च","vidhi","After sic, after a reduplicated root and after vid, jhi becomes jus in a lakāra with ṅ."],
+"3.4.110":["आतः","vidhi","Where sic has been dropped, jhi becomes jus only after ā."],
 "3.4.111":["लङः शाकटायनस्यैव","vidhi","After a root in ā, jhi of laṅ optionally becomes jus."],
 "3.4.113":["तिङ्शित्सार्वधातुकम्","saṃjñā","tiṅ endings and affixes marked with ś are sārvadhātuka."],
+"3.4.115":["लिट् च","saṃjñā","An ending of liṭ is called ārdhadhātuka."],
+"3.4.116":["लिङाशिषि","saṃjñā","liṅ in a blessing is called ārdhadhātuka."],
 "4.1.1":["ङ्याप्प्रातिपदिकात्","adhikāra","Heading: what follows is added after a feminine in ṅī or āp, or after a prātipadika."],
 "4.1.2":["स्वौजसमौट्छष्टाभ्याम्भिस्ङेभ्याम्भ्यस्ङसिभ्याम्भ्यस्ङसोसाङ्ङ्योस्सुप्","vidhi","The twenty-one case endings (sup)."],
 "4.1.4":["अजाद्यतष्टाप्","vidhi","ṭāp is added in the feminine after aja and the rest and after a stem in a."],
 "4.1.5":["ऋन्नेभ्यो ङीप्","vidhi","Stems in ṛ and n take ṅīp in the feminine."],
+"6.1.2":["अजादेर्द्वितीयस्य","atideśa","Of a root that begins with a vowel, the second syllable is doubled."],
+"6.1.8":["लिटि धातोरनभ्यासस्य","vidhi","Before liṭ, a root that has not been doubled is doubled."],
 "6.1.10":["श्लौ","vidhi","Before ślu, a root is doubled."],
 "6.1.15":["वचिस्वपियजादीनां किति","vidhi","vac, svap, yaj and the like take samprasāraṇa before a suffix marked with k."],
 "6.1.16":["ग्रहिज्यावयिव्यधिवष्टिविचतिवृश्चतिपृच्छतिभृज्जतीनां ङिति च","vidhi","grah, pracch and the like take samprasāraṇa before a suffix marked with k or ṅ."],
+"6.1.17":["लिट्यभ्यासस्योभयेषाम्","vidhi","Before liṭ, the doubled syllable of vac, grah and the roots that go with them takes samprasāraṇa."],
+"6.1.18":["स्वापेश्चङि","vidhi","Before caṅ, svāpi takes samprasāraṇa."],
 "6.1.45":["आदेच उपदेशेऽशिति","vidhi","A root ending in e, o, ai or au takes ā, except before an affix marked with ś."],
 "6.1.58":["सृजिदृशोर्झल्यमकिति","vidhi","sṛj and dṛś take the augment am before an affix beginning with a jhal that is not marked with k."],
 "6.1.66":["लोपो व्योर्वलि","vidhi","v and y are dropped before a val consonant."],
@@ -678,16 +835,26 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "6.4.51":["णेरनिटि","vidhi","ṇi is dropped before an ārdhadhātuka affix without iṭ."],
 "6.4.52":["निष्ठायां सेटि","vidhi","ṇi is dropped before a niṣṭhā with the augment i."],
 "6.4.56":["ल्यपि लघुपूर्वात्","vidhi","ṇi after a light vowel and a consonant becomes ay before lyap."],
+"6.4.62":["स्यसिच्सीयुट्तासिषु भावकर्मणोरुपदेशेऽज्झनग्रहदृशां वा चिण्वदिट् च","atideśa","In the passive, a root in a vowel, and han, grah and dṛś, may act before sya, sic, sīyuṭ and tāsi as before ciṇ, with i."],
+"6.4.64":["आतो लोप इटि च","vidhi","Before i, or a vowel of an ārdhadhātuka marked with k or ṅ, final ā is dropped."],
 "6.4.66":["घुमास्थागापाजहातिसां हलि","vidhi","The final of ghu roots, mā, sthā, gā, pā, hā and so becomes ī before a consonant-initial ārdhadhātuka affix marked with k or ṅ."],
+"6.4.67":["एर्लिङि","vidhi","Before liṅ marked with k, the ā of the ghu roots, mā, sthā, gā, pā, hā and sā becomes e."],
+"6.4.68":["वाऽन्यस्य संयोगादेः","vidhi","Before liṅ marked with k, the ā of another root that begins with a cluster optionally becomes e."],
 "6.4.71":["लुङ्लङ्लृङ्क्ष्वडुदात्तः","vidhi","The stem takes the udātta augment aṭ before luṅ, laṅ and lṛṅ."],
 "6.4.72":["आडजादीनाम्","vidhi","A stem beginning with a vowel takes the augment āṭ instead."],
 "6.4.77":["अचि श्नुधातुभ्रुवां य्वोरियङुवङौ","vidhi","Before a vowel, the i and u of śnu, of a root and of bhrū become iyaṅ and uvaṅ."],
+"6.4.78":["अभ्यासस्यासवर्णे","vidhi","In the doubled syllable, i and u become iy and uv before a different vowel."],
 "6.4.79":["स्त्रियाः","vidhi","Before a vowel, strī takes iyaṅ."],
 "6.4.80":["वाऽम्शसोः","vidhi","Before am and śas, strī optionally takes iyaṅ."],
 "6.4.81":["इणो यण्","vidhi","The root i becomes y before a vowel."],
+"6.4.82":["एरनेकाचोऽसंयोगपूर्वस्य","vidhi","Before a vowel, i after a single consonant becomes y in a stem of more than one syllable."],
 "6.4.87":["हुश्नुवोः सार्वधातुके","vidhi","The u of hu and of śnu becomes v before a sārvadhātuka affix beginning with a vowel."],
+"6.4.88":["भुवो वुग्लुङ्लिटोः","vidhi","Before a vowel of luṅ and liṭ, bhū takes the augment v."],
 "6.4.92":["मितां ह्रस्वः","vidhi","The vowel of the roots called mit becomes short before ṇi."],
+"6.4.93":["चिण्णमुलोर्दीर्घोऽन्यतरस्याम्","vidhi","Before ciṇ and ṇamul, the vowel of a mit root in ṇi is optionally long."],
+"6.4.98":["गमहनजनखनघसां लोपः क्ङित्यनङि","vidhi","Before a vowel suffix marked with k or ṅ, but not aṅ, gam, han, jan, khan and ghas lose their vowel."],
 "6.4.101":["हुझल्भ्यो हेर्धिः","vidhi","After hu and after a jhal, hi becomes dhi."],
+"6.4.104":["चिणो लुक्","vidhi","After ciṇ, the ending is dropped."],
 "6.4.105":["अतो हेः","vidhi","hi is dropped after a stem in a."],
 "6.4.106":["उतश्च प्रत्ययादसंयोगपूर्वात्","vidhi","hi is dropped after the u of a suffix that no cluster precedes."],
 "6.4.107":["लोपश्चास्यान्यतरस्यां म्वोः","vidhi","That u is optionally dropped before m and v."],
@@ -698,6 +865,11 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "6.4.112":["श्नाऽभ्यस्तयोरातः","vidhi","The ā of śnā and of a doubled root is dropped before a sārvadhātuka affix marked with k or ṅ."],
 "6.4.113":["ई हल्यघोः","vidhi","That ā becomes ī before a consonant, except in ghu roots."],
 "6.4.119":["घ्वसोरेद्धावभ्यासलोपश्च","vidhi","Roots called ghu, and as, take e before hi."],
+"6.4.120":["अत एकहल्मध्येऽनादेशादेर्लिटि","vidhi","Before liṭ marked with k, a between two single consonants becomes e and the doubled syllable is dropped, if the first consonant is unchanged."],
+"6.4.121":["थलि च सेटि","vidhi","The same happens before thal with i."],
+"6.4.122":["तॄफलभजत्रपश्च","vidhi","The same happens to tṝ, phal, bhaj and trap."],
+"6.4.124":["वा जॄभ्रमुत्रसाम्","vidhi","The same happens optionally to jṝ, bhram and tras."],
+"6.4.125":["फणां च सप्तानाम्","vidhi","The same happens optionally to phaṇ and the six roots that follow it."],
 "6.4.133":["श्वयुवमघोनामतद्धिते","vidhi","śvan, yuvan and maghavan, when they are bha, take samprasāraṇa before what is not a taddhita."],
 "6.4.134":["अल्लोपोऽनः","vidhi","The a of an is dropped in a bha stem."],
 "6.4.136":["विभाषा ङिश्योः","vidhi","The a of an is optionally dropped before ṅi and śī."],
@@ -728,6 +900,7 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.1.31":["पञ्चम्या अत्","vidhi","After them, bhyas of the fifth case becomes at."],
 "7.1.32":["एकवचनस्य च","vidhi","The singular of the fifth case, too, becomes at."],
 "7.1.33":["साम आकम्","vidhi","After them, sām becomes ākam."],
+"7.1.34":["आत औ णलः","vidhi","After ā, ṇal becomes au."],
 "7.1.37":["समासेऽनञ्पूर्वे क्त्वो ल्यप्","vidhi","In a compound whose first member is not nañ, ktvā becomes lyap."],
 "7.1.52":["आमि सर्वनाम्नः सुट्","vidhi","After a pronoun in a or ā, ām takes the augment suṭ."],
 "7.1.53":["त्रेस्त्रयः","vidhi","Before ām, tri becomes traya."],
@@ -736,6 +909,7 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.1.59":["शे मुचादीनाम्","vidhi","muc and the rest take the augment n before śa."],
 "7.1.63":["रभेरशब्लिटोः","vidhi","rabh takes the augment n before a vowel, except before śap and liṭ."],
 "7.1.64":["लभेश्च","vidhi","labh, too, takes the augment n before a vowel, except before śap and liṭ."],
+"7.1.69":["विभाषा चिण्णमुलोः","vidhi","Before ciṇ and ṇamul, labh optionally takes the augment n."],
 "7.1.70":["उगिदचां सर्वनामस्थानेऽधातोः","vidhi","A stem marked with an ik vowel, and añc, takes the augment num before a sarvanāmasthāna."],
 "7.1.72":["नपुंसकस्य झलचः","vidhi","A neuter stem in a jhal or a vowel takes the augment num before a sarvanāmasthāna."],
 "7.1.73":["इकोऽचि विभक्तौ","vidhi","A neuter stem in an ik vowel takes the augment num before a vowel of a case ending."],
@@ -747,12 +921,20 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.1.88":["भस्य टेर्लोपः","vidhi","When pathin and the like are bha, their last vowel and what follows it are dropped."],
 "7.1.89":["पुंसोऽसुङ्","vidhi","Before a sarvanāmasthāna, puṃs takes asuṅ."],
 "7.1.90":["गोतो णित्","atideśa","After go, a sarvanāmasthāna counts as marked with ṇ."],
+"7.1.91":["णलुत्तमो वा","atideśa","In the first person, ṇal is only optionally marked with ṇ."],
 "7.1.92":["सख्युरसम्बुद्धौ","atideśa","After sakhi, a sarvanāmasthāna counts as marked with ṇ, except in address."],
 "7.1.93":["अनङ् सौ","vidhi","Before su, except in address, sakhi takes anaṅ."],
 "7.1.94":["ऋदुशनस्पुरुदंसोऽनेहसां च","vidhi","Stems in ṛ, and uśanas and the rest, take anaṅ before su, except in address."],
 "7.1.98":["चतुरनडुहोरामुदात्तः","vidhi","Before a sarvanāmasthāna, catur and anaḍuh take the augment ā."],
+"7.2.1":["सिचि वृद्धिः परस्मैपदेषु","vidhi","Before sic in the parasmaipada, a final i, u or ṛ takes vṛddhi."],
+"7.2.2":["अतो ल्रान्तस्य","vidhi","Before sic in the parasmaipada, a before a final r or l becomes long."],
+"7.2.3":["वदव्रजहलन्तस्याचः","vidhi","Before sic in the parasmaipada, the vowel of vad, vraj and roots in a consonant takes vṛddhi."],
+"7.2.4":["नेटि","niṣedha","When sic has i, the vowel of a root in a consonant does not take vṛddhi."],
+"7.2.5":["ह्म्यन्तक्षणश्वसजागृणिश्व्येदिताम्","niṣedha","When sic has i, roots in h, m and y, and kṣaṇ, śvas, jāgṛ, ṇi, śvi and those marked with e, do not take vṛddhi."],
+"7.2.7":["अतो हलादेर्लघोः","vidhi","When sic has i, a light a after an initial consonant optionally takes vṛddhi."],
 "7.2.10":["एकाच उपदेशेऽनुदात्तात्","niṣedha","A one-vowel root that is anudātta in the original statement does not take iṭ."],
 "7.2.11":["श्र्युकः किति","niṣedha","After śri and after a root in u, ū, ṛ or ṝ, a suffix marked with k takes no i."],
+"7.2.13":["कृसृभृवृस्तुद्रुस्रुश्रुवो लिटि","niṣedha","After kṛ, sṛ, bhṛ, vṛ, stu, dru, sru and śru, liṭ does not take i."],
 "7.2.15":["यस्य विभाषा","niṣedha","A root that takes i optionally anywhere takes none in the niṣṭhā."],
 "7.2.35":["आर्धधातुकस्येड् वलादेः","vidhi","An ārdhadhātuka affix beginning with a val consonant takes the augment iṭ."],
 "7.2.37":["ग्रहोऽलिटि दीर्घः","vidhi","After grah, the i becomes long, except in liṭ."],
@@ -760,7 +942,13 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.2.52":["वसतिक्षुधोरिट्","vidhi","After vas and kṣudh, ktvā and the niṣṭhā take i."],
 "7.2.56":["उदितो वा","vidhi","After a root marked with u, ktvā optionally takes i."],
 "7.2.58":["गमेरिट् परस्मैपदेषु","vidhi","After gam, a suffix in s takes i in the parasmaipada."],
+"7.2.61":["अचस्तास्वत् थल्यनिटो नित्यम्","niṣedha","After a root in a vowel that never takes i before tās, thal does not take i either."],
+"7.2.62":["उपदेशेऽत्वतः","niṣedha","The same holds for such a root that has a in the original statement."],
+"7.2.63":["ऋतो भारद्वाजस्य","niṣedha","In Bhāradvāja’s view this holds only for roots in ṛ, so for the others i is optional."],
+"7.2.65":["विभाषा सृजिदृशोः","vidhi","After sṛj and dṛś, thal optionally takes i."],
 "7.2.70":["ऋद्धनोः स्ये","vidhi","After a root in ṛ and after han, sya takes the augment iṭ."],
+"7.2.72":["स्तुसुधूञ्भ्यः परस्मैपदेषु","vidhi","After stu, su and dhū, sic takes i in the parasmaipada."],
+"7.2.73":["यमरमनमातां सक् च","vidhi","yam, ram, nam and roots in ā take the augment s, and sic takes i, in the parasmaipada."],
 "7.2.79":["लिङः सलोपोऽनन्त्यस्य","vidhi","The non-final s of sārvadhātuka liṅ is dropped."],
 "7.2.80":["अतो येयः","vidhi","After a, yā becomes iy."],
 "7.2.81":["आतो ङितः","vidhi","After a, the ā of an ending marked with ṅ becomes iy."],
@@ -792,10 +980,15 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.2.116":["अत उपधायाः","vidhi","A penultimate a takes vṛddhi before an affix marked with ñ or ṇ."],
 "7.3.33":["आतो युक् चिण्कृतोः","vidhi","A stem in ā takes the augment yuk before ciṇ and before a kṛt affix marked with ñ or ṇ."],
 "7.3.34":["नोदात्तोपदेशस्य मान्तस्यानाचमेः","niṣedha","A root in m that has the udātta in its original form takes no vṛddhi, except ā-cam."],
+"7.3.35":["जनिवध्योश्च","niṣedha","Before ciṇ and kṛt suffixes marked with ñ or ṇ, jan and vadh do not take vṛddhi."],
 "7.3.36":["अर्तिह्रीव्लीरीक्नूयीक्ष्माय्यातां पुङ्णौ","vidhi","Roots in ā, and ṛ, hrī, vlī, rī, knūyī and kṣmāyī, take the augment p before ṇi."],
 "7.3.37":["शाच्छासाह्वाव्यावेपां युक्","vidhi","śo, cho, so, hve, vye, ve and pā take the augment y before ṇi."],
 "7.3.44":["प्रत्ययस्थात् कात् पूर्वस्यात इदाप्यसुपः","vidhi","a before the k of a suffix becomes i before āp."],
 "7.3.52":["चजोः कु घिण्ण्यतोः","vidhi","A final c or j becomes a k-class sound before an affix marked with gh and before ṇyat."],
+"7.3.56":["हेरचङि","vidhi","After the doubled syllable, the h of hi becomes gh, but not before caṅ."],
+"7.3.57":["सन्लिटोर्जेः","vidhi","After the doubled syllable, the j of ji becomes g before san and liṭ."],
+"7.3.58":["विभाषा चेः","vidhi","After the doubled syllable, the c of ci optionally becomes k before san and liṭ."],
+"7.3.72":["क्सस्याचि","vidhi","Before a vowel, the a of ksa is dropped."],
 "7.3.74":["शमामष्टानां दीर्घः श्यनि","vidhi","The eight roots beginning with śam become long before śyan."],
 "7.3.77":["इषुगमियमां छः","vidhi","The final of iṣ, gam and yam becomes ch before an affix marked with ś."],
 "7.3.78":["पाघ्राध्मास्थाम्नादाण्दृश्यर्त्तिसर्त्तिशदसदां पिबजिघ्रधमतिष्ठमनयच्छपश्यर्च्छधौशीयसीदाः","vidhi","Before an affix marked with ś, pā, ghrā, dhmā, sthā, mnā, dāṇ, dṛś, ṛ, sṛ, śad and sad become piba, jighra, dhama, tiṣṭha, mana, yaccha, paśya, ṛccha, dhau, śīya and sīda."],
@@ -823,6 +1016,16 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.3.118":["औत्","vidhi","After i and u, ṅi becomes au."],
 "7.3.119":["अच्च घेः","vidhi","After a ghi stem, ṅi becomes au and the final becomes a."],
 "7.3.120":["आङो नाऽस्त्रियाम्","vidhi","After a ghi stem, āṅ (ṭā) becomes nā, except in the feminine."],
+"7.4.1":["णौ चङ्युपधाया ह्रस्वः","vidhi","Before ṇi followed by caṅ, the vowel before the final consonant becomes short."],
+"7.4.3":["भ्राजभासभाषदीपजीवमीलपीडामन्यतरस्याम्","vidhi","For bhrāj, bhās, bhāṣ, dīp, jīv, mīl and pīḍ, this shortening is optional."],
+"7.4.4":["लोपः पिबतेरीच्चाभ्यासस्य","vidhi","Before ṇi followed by caṅ, pā loses its vowel, and the doubled syllable has ī."],
+"7.4.5":["तिष्ठतेरित्","vidhi","Before ṇi followed by caṅ, the vowel of sthā becomes i."],
+"7.4.6":["जिघ्रतेर्वा","vidhi","For ghrā, this i is optional."],
+"7.4.7":["उरृत्","vidhi","Before ṇi followed by caṅ, ṛ before the final consonant optionally stays ṛ."],
+"7.4.10":["ऋतश्च संयोगादेर्गुणः","vidhi","Before liṭ, a root in ṛ that begins with a cluster takes guṇa."],
+"7.4.16":["ऋदृशोऽङि गुणः","vidhi","Before aṅ, roots in ṛ and dṛś take guṇa."],
+"7.4.19":["पतः पुम्","vidhi","Before aṅ, pat takes the augment p."],
+"7.4.20":["वच उम्","vidhi","Before aṅ, vac takes the augment u."],
 "7.4.25":["अकृत्सार्वधातुकयोर्दीर्घः","vidhi","A final vowel is lengthened before a y marked with k or ṅ, except in kṛt and sārvadhātuka affixes."],
 "7.4.28":["रिङ् शयग्लिङ्क्षु","vidhi","Final ṛ becomes ri before śa, yak and liṅ."],
 "7.4.29":["गुणोऽर्तिसंयोगाद्योः","vidhi","ṛ and a root in ṛ after a cluster take guṇa before yak and the yā of the benedictive."],
@@ -835,12 +1038,33 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "7.4.51":["रि च","vidhi","Before a suffix in r, the s of tās and of as is dropped."],
 "7.4.52":["ह एति","vidhi","Before e, the s of tās and of as becomes h."],
 "7.4.59":["ह्रस्वः","vidhi","The vowel of the reduplicated syllable becomes short."],
+"7.4.60":["हलादिः शेषः","vidhi","Of the consonants of the doubled syllable, only the first remains."],
+"7.4.61":["शर्पूर्वाः खयः","vidhi","In the doubled syllable, of a sibilant and the hard stop after it, the stop remains."],
+"7.4.62":["कुहोश्चुः","vidhi","In the doubled syllable, a sound of the ka class, and h, becomes one of the ca class."],
+"7.4.66":["उरत्","vidhi","In the doubled syllable, ṛ becomes ar."],
+"7.4.67":["द्युतिस्वाप्योः सम्प्रसारणम्","vidhi","The doubled syllable of dyut and svāpi takes samprasāraṇa."],
+"7.4.68":["व्यथो लिटि","vidhi","Before liṭ, the doubled syllable of vyath takes samprasāraṇa."],
+"7.4.69":["दीर्घ इणः किति","vidhi","Before liṭ marked with k, the doubled syllable of i ‘go’ becomes long."],
+"7.4.70":["अत आदेः","vidhi","Before liṭ, a at the beginning of the doubled syllable becomes long."],
+"7.4.71":["तस्मान्नुड् द्विहलः","vidhi","After that ā, a root with two consonants takes the augment n."],
+"7.4.73":["भवतेरः","vidhi","Before liṭ, the vowel of the doubled syllable of bhū becomes a."],
+"7.4.79":["सन्यतः","vidhi","In the doubled syllable, a becomes i, as before san."],
+"7.4.80":["ओः पुयण्ज्यपरे","vidhi","In the doubled syllable, u becomes i before a labial, a semivowel or j that is followed by a."],
+"7.4.81":["स्रवतिशृणोतिद्रवतिप्रवतिप्लवतिच्यवतीनां वा","vidhi","For sru, śru, dru, pru, plu and cyu, this i is optional."],
+"7.4.94":["दीर्घो लघोः","vidhi","Before a light syllable, a light vowel of the doubled syllable becomes long."],
+"7.4.95":["अत् स्मृदॄत्वरप्रथम्रदस्तॄस्पशाम्","vidhi","In the doubled syllable of smṛ, dṝ, tvar, prath, mrad, stṝ and spaś, a stands."],
+"7.4.96":["विभाषा वेष्टिचेष्ट्योः","vidhi","In the doubled syllable of veṣṭ and ceṣṭ, a is optional."],
+"7.4.97":["ई च गणः","vidhi","The doubled syllable of gaṇ has ī or a."],
 "8.2.3":["न मु ने","niṣedha","For the change to nā, the change to mu counts as done."],
 "8.2.7":["नलोपः प्रातिपदिकान्तस्य","vidhi","The final n of a prātipadika that is a pada is dropped."],
 "8.2.8":["न ङिसम्बुद्ध्योः","niṣedha","The final n is not dropped before ṅi and in the vocative."],
 "8.2.23":["संयोगान्तस्य लोपः","vidhi","The final of a pada ending in a conjunct is dropped."],
 "8.2.24":["रात्सस्य","vidhi","After r, only s is dropped at the end of a cluster."],
 "8.2.25":["धि च","vidhi","Before a suffix in dh, s is dropped."],
+"8.2.26":["झलो झलि","vidhi","Between two consonants other than nasals and semivowels, s is dropped."],
+"8.2.27":["ह्रस्वादङ्गात्","vidhi","After a stem in a short vowel, s is dropped before such a consonant."],
+"8.2.28":["इट ईटि","vidhi","After i and before ī, s is dropped."],
+"8.2.29":["स्कोः संयोगाद्योरन्ते च","vidhi","An s or k at the beginning of a cluster is dropped at the end of a pada or before a stop or sibilant."],
 "8.2.30":["चोः कुः","vidhi","A c-class consonant becomes the matching k-class consonant before a jhal or at the end of a pada."],
 "8.2.31":["हो ढः","vidhi","h becomes ḍh before a jhal and at the end of a word."],
 "8.2.32":["दादेर्धातोर्घः","vidhi","The h of a root that begins with d becomes gh there."],
@@ -880,6 +1104,8 @@ const api={ROOTS,GANA,NOUNS:new Set(NOUNS)}; if(typeof module!=='undefined'&&mod
 "8.3.59":["आदेशप्रत्यययोः","vidhi","The s of a replacement or an affix becomes ṣ after an iṇ or k-class sound."],
 "8.3.60":["शासिवसिघसीनां च","vidhi","The s of śās, vas and ghas, too, becomes ṣ."],
 "8.3.65":["उपसर्गात् सुनोतिसुवतिस्यतिस्तौतिस्तोभतिस्थासेनयसेधसिचसञ्जस्वञ्जाम्","vidhi","After the i or u of an upasarga, the s of su, sthā and others becomes ṣ."],
+"8.3.78":["इणः षीध्वंलुङ्लिटां धोऽङ्गात्","vidhi","After a stem in a vowel other than a, in h or in a semivowel, the dh of ṣīdhvam, luṅ and liṭ becomes ḍh."],
+"8.3.79":["विभाषेटः","vidhi","When i comes between, this ḍh is optional."],
 "8.4.1":["रषाभ्यां नो णः समानपदे","vidhi","After r and ṣ in the same pada, n becomes ṇ."],
 "8.4.2":["अट्कुप्वाङ्नुम्व्यवायेऽपि","vidhi","n becomes ṇ after r or ṣ even when vowels, h, y, v, r, k-class, p-class, āṅ or num intervene."],
 "8.4.14":["उपसर्गादसमासेऽपि णोपदेशस्य","vidhi","After an upasarga with r, the n of a root taught with ṇ becomes ṇ, even outside a compound."],
@@ -943,7 +1169,7 @@ const find=quiet(word=>{ const w0=T.word(word), w=T.norm(w0), hits=[]; prepare()
   if(/ya$/.test(w)) for(const u of ups) for(const R of ROOTS) if(V.krts(R).includes('ktvA')&&make({k:'krt',root:R.id,kr:'ktvA',up:u}).some(f=>T.norm(f.form)===w)) hits.push({k:'krt',root:R.id,kr:'ktvA',up:u});
   const seen=new Set(), krtAt=(s,up)=>{ for(const x of stems.get(s+'.')||[]) for(const g of ['m','f','n']){ const k=x.root+x.kr+up+g; if(seen.has(k)) continue; seen.add(k); if(['Rvul','tfc'].includes(x.kr)&&g==='n'||x.kr==='GaY'&&g!=='m'||x.kr==='lyuw'&&g!=='n') continue; hitCells({...x,...(up?{up}:{}),g},w,hits); } };
   for(const s of candidates(w0)){ for(const y of [s,s.replace(/A$/,'a'),s.replace(/tavatI$|tavaty.*$/,'tavat'),s.replace(/trI$/,'tf'),s.replace(/ikA?$/,'aka')]){ krtAt(y,''); if(stems) for(const u of ups) for(const t of tails(u,y)) krtAt(t,u); }
-    const plain=/[aAiIuUfFeEoO]/.test(s)&&s.length>1; if(plain) for(const g of /^(as|yuz)mad$/.test(s)?['m']:['m','f','n']) if(N.can(s,g)&&(OWN[s]||pre(s,w0)>=Math.min(s.length,2)-1)) hitCells({k:'noun',stem:s,g},w,hits); }
+    const plain=/[aAiIuUfFeEoO]/.test(s)&&s.length>1; if(plain) for(const g of /^(as|yuz)mad$/.test(s)?['m']:['m','f','n']) if(N.can(s,g)&&(OWN[s]||TYAD.includes(s)||pre(s,w0)>=Math.min(s.length,2)-1)) hitCells({k:'noun',stem:s,g},w,hits); }
   return group(hits,w0); });
 // What may stand after an upasarga in the word w, with vowel sandhi undone
 function tails(u,w){ const o=new Set(), l=u[u.length-1], r=u.slice(0,-1); if(w.startsWith(u)) o.add(w.slice(u.length)); const t=w.slice(r.length); if(!w.startsWith(r)) return [];

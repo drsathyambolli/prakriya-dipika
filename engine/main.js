@@ -41,7 +41,7 @@ const find=quiet(word=>{ const w0=T.word(word), w=T.norm(w0), hits=[]; prepare()
   if(/ya$/.test(w)) for(const u of ups) for(const R of ROOTS) if(V.krts(R).includes('ktvA')&&make({k:'krt',root:R.id,kr:'ktvA',up:u}).some(f=>T.norm(f.form)===w)) hits.push({k:'krt',root:R.id,kr:'ktvA',up:u});
   const seen=new Set(), krtAt=(s,up)=>{ for(const x of stems.get(s+'.')||[]) for(const g of ['m','f','n']){ const k=x.root+x.kr+up+g; if(seen.has(k)) continue; seen.add(k); if(['Rvul','tfc'].includes(x.kr)&&g==='n'||x.kr==='GaY'&&g!=='m'||x.kr==='lyuw'&&g!=='n') continue; hitCells({...x,...(up?{up}:{}),g},w,hits); } };
   for(const s of candidates(w0)){ for(const y of [s,s.replace(/A$/,'a'),s.replace(/tavatI$|tavaty.*$/,'tavat'),s.replace(/trI$/,'tf'),s.replace(/ikA?$/,'aka')]){ krtAt(y,''); if(stems) for(const u of ups) for(const t of tails(u,y)) krtAt(t,u); }
-    const plain=/[aAiIuUfFeEoO]/.test(s)&&s.length>1; if(plain) for(const g of /^(as|yuz)mad$/.test(s)?['m']:['m','f','n']) if(N.can(s,g)&&(OWN[s]||pre(s,w0)>=Math.min(s.length,2)-1)) hitCells({k:'noun',stem:s,g},w,hits); }
+    const plain=/[aAiIuUfFeEoO]/.test(s)&&s.length>1; if(plain) for(const g of /^(as|yuz)mad$/.test(s)?['m']:['m','f','n']) if(N.can(s,g)&&(OWN[s]||TYAD.includes(s)||pre(s,w0)>=Math.min(s.length,2)-1)) hitCells({k:'noun',stem:s,g},w,hits); }
   return group(hits,w0); });
 // What may stand after an upasarga in the word w, with vowel sandhi undone
 function tails(u,w){ const o=new Set(), l=u[u.length-1], r=u.slice(0,-1); if(w.startsWith(u)) o.add(w.slice(u.length)); const t=w.slice(r.length); if(!w.startsWith(r)) return [];
