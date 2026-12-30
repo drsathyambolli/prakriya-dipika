@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prakriyā-Dīpikā on the command line. Run without arguments for help.
+// Prakriyā-Yantra on the command line. Run without arguments for help.
 const P=require('./engine/main.js'), a=process.argv.slice(2), te=a.includes('--telugu'), json=a.includes('--json'), [c,...r]=a.filter(x=>!x.startsWith('--')), t=r.join(' ');
 const show=s=>s.forEach((x,i)=>console.log(`${String(i+1).padStart(3)}. ${x.slots.map(y=>y.parts.map(q=>q.it?`[${q.t}]`:q.t).join('')).join(' + ')}  |  ${x.s} ${x.sutra}  |  ${te?x.te:x.g}`)), name=g=>g.base.flat().join('')+', '+g.what;
 const run={find(){ const g=P.find(t); if(json) return g; if(!g.length) throw Error('No form found.'); g.forEach(x=>console.log(name(x)+': '+x.cells.map(y=>y.cell).filter(Boolean).join(', ')+(x.note?` (${x.note})`:''))); },
