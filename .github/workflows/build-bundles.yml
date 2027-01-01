@@ -1,0 +1,28 @@
+name: Build offline bundles
+on:
+  push:
+    branches: [feat/original-learning-workbench]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/original-learning-workbench
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Generate the single-file browser builds
+        run: python3 build.py
+      - name: Commit generated bundles when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html prakriya-yantra.js
+          if ! git diff --cached --quiet; then
+            git commit -m "build: refresh offline browser bundles"
+            git push origin HEAD:feat/original-learning-workbench
+          fi
