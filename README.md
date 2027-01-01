@@ -34,6 +34,15 @@ The passive of luṭ, lṛṭ, lṛṅ and āśīrliṅ; many roots, above all o
 
 The derivations, meanings and Telugu wording are not checked by a scholar. Check them before you cite them.
 
+## Study, review and release
+
+The browser includes a **Study** section with engine-generated nominal and verbal derivations and short self-check exercises. These exercises are checked against the current program output; they are not independent grammatical verification.
+
+Project development notes:
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [Grammar data and scholarly review policy](docs/GRAMMAR_DATA_POLICY.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+
 ## Develop
 
 ```
