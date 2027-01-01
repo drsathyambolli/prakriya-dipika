@@ -2,6 +2,8 @@
 
 **Sanskrit words, joined and derived by the rules of Pāṇini**, by Bolli Sathyam.
 
+**Website:** [Prakriyā-Yantra](https://drsathyambolli.github.io/prakriya-yantra/)
+
 Open `index.html` in a browser. It is one small file and works offline.
 
 - **Word:** type a word to see how it is made, or build one from a stem or root. The derivation shows every sūtra, with explanations in English or Telugu, and the paradigm follows.
