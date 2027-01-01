@@ -14,7 +14,7 @@
  <p class="sub">Sanskrit words, joined and derived by the rules of Pāṇini</p>
  <p class="by">Bolli Sathyam, Osmania University</p>
 </header>
-<nav aria-label="Tools"><a href="#word">Word</a><a href="#sandhi">Sandhi</a><a href="#metre">Metre</a><a href="#script">Script</a><a href="#about">About</a></nav>
+<nav aria-label="Tools"><a href="#word">Word</a><a href="#sandhi">Sandhi</a><a href="#metre">Metre</a><a href="#script">Script</a><a href="#study">Study</a><a href="#about">About</a></nav>
 <div class="tools" id="tools">
  <label>Script <select id="script"><option value="sa">देवनागरी</option><option value="la">IAST</option><option value="te">తెలుగు</option></select></label>
  <label>Explanation <select id="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label>
@@ -57,6 +57,13 @@
 <section id="v-script" hidden>
  <form id="conv" class="one"><label for="ctext">Text in any of the scripts</label><textarea id="ctext" rows="4" spellcheck="false" placeholder="धर्मक्षेत्रे कुरुक्षेत्रे"></textarea><div class="row"><label>From <select id="cfrom"></select></label><label>To <select id="cto"></select></label><button type="submit">Write</button></div></form>
  <p id="csay" class="say" role="status"></p><div id="cout" class="one" hidden><p id="cres"></p><button id="ccopy" class="copy" type="button">Copy the text</button></div>
+</section>
+<section id="v-study" hidden>
+ <h2>Study and practise</h2>
+ <p class="study-intro">Work through two derivations produced by this engine. Open each trace to inspect its recorded steps. The exercises check answers against the engine's current output; they are practice aids, not independent scholarly verification.</p>
+ <div id="study-examples" class="study-grid"></div>
+ <h2 class="study-heading">Check your understanding</h2>
+ <div id="study-quiz" class="study-quiz"></div>
 </section>
 <section id="v-about" hidden>
  <h2>What this is</h2>

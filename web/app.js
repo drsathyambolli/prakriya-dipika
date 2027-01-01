@@ -59,5 +59,69 @@ form('#metre','#msay',()=>{ verse=null; drawMetre(); verse=P.scan($('#mtext').va
 fill('#cto',P.scripts().map(x=>[x,x])); fill('#cfrom',[['','recognise it'],...P.scripts().map(x=>[x,x])]); $('#cto').value='Telugu';
 form('#conv','#csay',()=>{ const [t,f]=P.convert($('#ctext').value,$('#cfrom').value,$('#cto').value); $('#cres').textContent=t; $('#cout').hidden=false; return $('#cfrom').value?'':`Read as ${f}.`; });
 $('#ccopy').onclick=()=>copy($('#ccopy'),$('#cres').textContent);
-$('#script').onchange=()=>{ if(now) draw(); list(); drawJoin(); drawMetre(); }; $('#lang').onchange=$('#short').onchange=()=>{ if(now) draw(); drawJoin(); };
+
+/* Study: examples and practice derived from this repository's own engine */
+function drawStudy(){
+  const examples=$('#study-examples'), quiz=$('#study-quiz');
+  if(!examples||!quiz) return;
+  examples.textContent=''; quiz.textContent='';
+  const gam=ROOTS.find(r=>r.r==='gam'&&!r.caus);
+  const items=[
+    {title:'Nominal derivation',prompt:'राम — tṛtīyā ekavacana (instrumental singular)',word:'रामेण',x:{k:'noun',stem:'rAma',g:'m',c:2,n:0},note:'The nominal stem is combined with the selected case-number ending and the applicable operations recorded by the engine.'},
+    {title:'Finite verb derivation',prompt:'√गम् — laṭ, kartari, prathama-puruṣa bahuvacana',word:'गच्छन्ति',x:gam?{k:'verb',root:gam.id,la:'law',pr:'kartari',pa:'P',pu:0,n:2}:null,note:'The root is processed for the selected lakāra, prayoga, person and number. The trace lists the operations represented in this implementation.'}
+  ];
+  const resolved=[];
+  items.forEach(item=>{
+    const card=el('article','study-card');
+    card.append(el('h3','',item.title),el('p','study-prompt',item.prompt),el('p','study-note',item.note));
+    const out=el('div','study-trace'); out.hidden=true;
+    const reveal=button('Show derivation',()=>{
+      if(!item.x){ out.hidden=false; out.textContent='This example is unavailable because its root is not present in the current root table.'; return; }
+      out.hidden=!out.hidden;
+      reveal.textContent=out.hidden?'Show derivation':'Hide derivation';
+      if(!out.hidden&&!out.dataset.ready){
+        try{
+          const target=P.stem(item.word), candidates=P.derive(item.x,item.word);
+          const result=candidates.find(x=>x.slp===target)||candidates[0];
+          if(!result) throw Error('The engine returned no derivation for this example.');
+          out.replaceChildren(el('p','study-result','Generated form: '+conv(result.form)),steps(result.steps,true));
+          out.dataset.ready='1';
+        }catch(err){ out.textContent=why(err); }
+      }
+    });
+    card.append(reveal,out); examples.append(card);
+    if(item.x){
+      try{
+        const target=P.stem(item.word), candidates=P.derive(item.x,item.word);
+        const result=candidates.find(x=>x.slp===target)||candidates[0];
+        if(result) resolved.push({item,result});
+      }catch(err){}
+    }
+  });
+  const questions=[
+    {prompt:'Which form is the tṛtīyā ekavacana of राम?',x:{k:'noun',stem:'rAma',g:'m',c:2,n:0},word:'रामेण',choices:['रामः','रामेण','रामस्य','रामाय']},
+    {prompt:'Which form is laṭ, kartari, prathama-puruṣa bahuvacana of √गम्?',x:gam?{k:'verb',root:gam.id,la:'law',pr:'kartari',pa:'P',pu:0,n:2}:null,word:'गच्छन्ति',choices:['गच्छति','गच्छतः','गच्छन्ति','अगच्छन्']}
+  ];
+  questions.forEach((q,i)=>{
+    const panel=el('article','quiz-card'), title=el('h3','','Exercise '+(i+1)), prompt=el('p','study-prompt',q.prompt), choices=el('div','quiz-options'), feedback=el('div','quiz-feedback');
+    panel.append(title,prompt,choices,feedback);
+    let expected=null;
+    try{
+      if(q.x){ const slp=P.stem(q.word), all=P.derive(q.x,q.word); expected=all.find(x=>x.slp===slp)||all[0]; }
+    }catch(err){}
+    q.choices.forEach(choice=>{
+      const b=button('',()=>{
+        if(!expected){ feedback.textContent='The engine could not generate a reference answer for this exercise.'; return; }
+        const correct=P.stem(choice)===expected.slp;
+        feedback.textContent=correct?'Correct according to the current engine output.':'Not correct. The engine generates '+conv(expected.form)+'.';
+        feedback.className='quiz-feedback '+(correct?'is-correct':'is-incorrect');
+      });
+      skt(b,choice); b.className='quiz-choice'; choices.append(b);
+    });
+    quiz.append(panel);
+  });
+}
+drawStudy();
+
+$('#script').onchange=()=>{ if(now) draw(); list(); drawJoin(); drawMetre(); drawStudy(); }; $('#lang').onchange=$('#short').onchange=()=>{ if(now) draw(); drawJoin(); drawStudy(); };
 })();
