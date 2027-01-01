@@ -51,6 +51,29 @@ nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;border-bottom:
 .steps,.steps tbody{display:block}.steps thead{display:none}.steps tr{display:grid;grid-template-columns:30px minmax(0,1fr);border-top:1px solid var(--line);padding:7px 0}.steps tbody tr:first-child{border:0}.steps td{border:0;padding:0 4px;grid-column:2}.steps td:first-child{grid-column:1;grid-row:1;width:auto;line-height:33px}
 #ptable th,#ptable td{padding:4px 5px;font-size:16px}#ptable button{font-size:18px}}
 @media print{#ask,#parts,.say,#found,#more,.tools,footer{display:none!important}body{max-width:none;padding:0;font-size:11pt}.steps tr{break-inside:avoid}}
+
+/* Study area: a compact paper-like lesson and self-check workspace. */
+#v-study{max-width:820px;margin:0 auto}
+#v-study>h2{margin:18px 0 8px}
+.study-intro,.study-note{color:var(--mute);font-size:16px}
+.study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.study-card,.quiz-card{border:1px solid var(--line);padding:14px 16px;margin:8px 0}
+.study-card h3,.quiz-card h3{font-size:18px;font-weight:700;margin:0 0 6px}
+.study-prompt{font-size:20px;margin:6px 0}
+.study-note{margin:4px 0 10px}
+.study-card>button{border-bottom:1px solid var(--ink);min-height:36px}
+.study-trace{margin-top:12px}
+.study-trace .steps{font-size:15px}
+.study-result{font-weight:700;margin:0 0 8px}
+.study-heading{margin-top:24px!important}
+.study-quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.quiz-options{display:flex;flex-wrap:wrap;gap:8px}
+.quiz-choice{border:1px solid var(--line);padding:5px 12px;font-size:22px;min-height:42px}
+.quiz-choice:hover{border-color:var(--ink)}
+.quiz-feedback{min-height:24px;margin-top:10px;font-size:15px;color:var(--mute)}
+.quiz-feedback.is-correct{color:var(--ink);font-weight:700}
+.quiz-feedback.is-incorrect{color:var(--red)}
+@media(max-width:700px){.study-grid,.study-quiz{grid-template-columns:1fr}.study-card,.quiz-card{padding:12px}}
 </style>
 </head>
 <body>
@@ -59,7 +82,7 @@ nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;border-bottom:
  <p class="sub">Sanskrit words, joined and derived by the rules of Pāṇini</p>
  <p class="by">Bolli Sathyam, Osmania University</p>
 </header>
-<nav aria-label="Tools"><a href="#word">Word</a><a href="#sandhi">Sandhi</a><a href="#metre">Metre</a><a href="#script">Script</a><a href="#about">About</a></nav>
+<nav aria-label="Tools"><a href="#word">Word</a><a href="#sandhi">Sandhi</a><a href="#metre">Metre</a><a href="#script">Script</a><a href="#study">Study</a><a href="#about">About</a></nav>
 <div class="tools" id="tools">
  <label>Script <select id="script"><option value="sa">देवनागरी</option><option value="la">IAST</option><option value="te">తెలుగు</option></select></label>
  <label>Explanation <select id="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label>
@@ -102,6 +125,13 @@ nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;border-bottom:
 <section id="v-script" hidden>
  <form id="conv" class="one"><label for="ctext">Text in any of the scripts</label><textarea id="ctext" rows="4" spellcheck="false" placeholder="धर्मक्षेत्रे कुरुक्षेत्रे"></textarea><div class="row"><label>From <select id="cfrom"></select></label><label>To <select id="cto"></select></label><button type="submit">Write</button></div></form>
  <p id="csay" class="say" role="status"></p><div id="cout" class="one" hidden><p id="cres"></p><button id="ccopy" class="copy" type="button">Copy the text</button></div>
+</section>
+<section id="v-study" hidden>
+ <h2>Study and practise</h2>
+ <p class="study-intro">Work through two derivations produced by this engine. Open each trace to inspect its recorded steps. The exercises check answers against the engine's current output; they are practice aids, not independent scholarly verification.</p>
+ <div id="study-examples" class="study-grid"></div>
+ <h2 class="study-heading">Check your understanding</h2>
+ <div id="study-quiz" class="study-quiz"></div>
 </section>
 <section id="v-about" hidden>
  <h2>What this is</h2>
@@ -1414,7 +1444,71 @@ form('#metre','#msay',()=>{ verse=null; drawMetre(); verse=P.scan($('#mtext').va
 fill('#cto',P.scripts().map(x=>[x,x])); fill('#cfrom',[['','recognise it'],...P.scripts().map(x=>[x,x])]); $('#cto').value='Telugu';
 form('#conv','#csay',()=>{ const [t,f]=P.convert($('#ctext').value,$('#cfrom').value,$('#cto').value); $('#cres').textContent=t; $('#cout').hidden=false; return $('#cfrom').value?'':`Read as ${f}.`; });
 $('#ccopy').onclick=()=>copy($('#ccopy'),$('#cres').textContent);
-$('#script').onchange=()=>{ if(now) draw(); list(); drawJoin(); drawMetre(); }; $('#lang').onchange=$('#short').onchange=()=>{ if(now) draw(); drawJoin(); };
+
+/* Study: examples and practice derived from this repository's own engine */
+function drawStudy(){
+  const examples=$('#study-examples'), quiz=$('#study-quiz');
+  if(!examples||!quiz) return;
+  examples.textContent=''; quiz.textContent='';
+  const gam=ROOTS.find(r=>r.r==='gam'&&!r.caus);
+  const items=[
+    {title:'Nominal derivation',prompt:'राम — tṛtīyā ekavacana (instrumental singular)',word:'रामेण',x:{k:'noun',stem:'rAma',g:'m',c:2,n:0},note:'The nominal stem is combined with the selected case-number ending and the applicable operations recorded by the engine.'},
+    {title:'Finite verb derivation',prompt:'√गम् — laṭ, kartari, prathama-puruṣa bahuvacana',word:'गच्छन्ति',x:gam?{k:'verb',root:gam.id,la:'law',pr:'kartari',pa:'P',pu:0,n:2}:null,note:'The root is processed for the selected lakāra, prayoga, person and number. The trace lists the operations represented in this implementation.'}
+  ];
+  const resolved=[];
+  items.forEach(item=>{
+    const card=el('article','study-card');
+    card.append(el('h3','',item.title),el('p','study-prompt',item.prompt),el('p','study-note',item.note));
+    const out=el('div','study-trace'); out.hidden=true;
+    const reveal=button('Show derivation',()=>{
+      if(!item.x){ out.hidden=false; out.textContent='This example is unavailable because its root is not present in the current root table.'; return; }
+      out.hidden=!out.hidden;
+      reveal.textContent=out.hidden?'Show derivation':'Hide derivation';
+      if(!out.hidden&&!out.dataset.ready){
+        try{
+          const target=P.stem(item.word), candidates=P.derive(item.x,item.word);
+          const result=candidates.find(x=>x.slp===target)||candidates[0];
+          if(!result) throw Error('The engine returned no derivation for this example.');
+          out.replaceChildren(el('p','study-result','Generated form: '+conv(result.form)),steps(result.steps,true));
+          out.dataset.ready='1';
+        }catch(err){ out.textContent=why(err); }
+      }
+    });
+    card.append(reveal,out); examples.append(card);
+    if(item.x){
+      try{
+        const target=P.stem(item.word), candidates=P.derive(item.x,item.word);
+        const result=candidates.find(x=>x.slp===target)||candidates[0];
+        if(result) resolved.push({item,result});
+      }catch(err){}
+    }
+  });
+  const questions=[
+    {prompt:'Which form is the tṛtīyā ekavacana of राम?',x:{k:'noun',stem:'rAma',g:'m',c:2,n:0},word:'रामेण',choices:['रामः','रामेण','रामस्य','रामाय']},
+    {prompt:'Which form is laṭ, kartari, prathama-puruṣa bahuvacana of √गम्?',x:gam?{k:'verb',root:gam.id,la:'law',pr:'kartari',pa:'P',pu:0,n:2}:null,word:'गच्छन्ति',choices:['गच्छति','गच्छतः','गच्छन्ति','अगच्छन्']}
+  ];
+  questions.forEach((q,i)=>{
+    const panel=el('article','quiz-card'), title=el('h3','','Exercise '+(i+1)), prompt=el('p','study-prompt',q.prompt), choices=el('div','quiz-options'), feedback=el('div','quiz-feedback');
+    panel.append(title,prompt,choices,feedback);
+    let expected=null;
+    try{
+      if(q.x){ const slp=P.stem(q.word), all=P.derive(q.x,q.word); expected=all.find(x=>x.slp===slp)||all[0]; }
+    }catch(err){}
+    q.choices.forEach(choice=>{
+      const b=button('',()=>{
+        if(!expected){ feedback.textContent='The engine could not generate a reference answer for this exercise.'; return; }
+        const correct=P.stem(choice)===expected.slp;
+        feedback.textContent=correct?'Correct according to the current engine output.':'Not correct. The engine generates '+conv(expected.form)+'.';
+        feedback.className='quiz-feedback '+(correct?'is-correct':'is-incorrect');
+      });
+      skt(b,choice); b.className='quiz-choice'; choices.append(b);
+    });
+    quiz.append(panel);
+  });
+}
+drawStudy();
+
+$('#script').onchange=()=>{ if(now) draw(); list(); drawJoin(); drawMetre(); drawStudy(); }; $('#lang').onchange=$('#short').onchange=()=>{ if(now) draw(); drawJoin(); drawStudy(); };
 })();
 </script>
 </body>
